@@ -385,111 +385,107 @@ export function AdminWinnerManagerView({
   ].filter(Boolean) as Array<{ rank: 1 | 2 | 3; item: (typeof top3Preview)[number] }>;
 
   return (
-    <div className="space-y-6">
-      {/* Header + Category Selector */}
-      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
-        <div className="poster-sunburst px-5 py-6 sm:px-7 sm:py-6 text-white">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider text-[#FFD426]">
-                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>MANAJEMEN PEMENANG &amp; KLASEMEN RESMI · SWISS 7 BABAK</span>
-              </div>
-              <h1 className="font-poster poster-title-shadow text-2xl sm:text-3xl text-white leading-tight">
-                Kelola Juara &amp; Klasemen Sistem Swiss
-              </h1>
-              <p className="text-xs sm:text-sm font-medium text-white/90">
-                Pilih cepat Juara 1, 2, 3 dari peserta terverifikasi atau ubah poin 7 babak, Buchholz (BH), dan Sonneborn-Berger (SB). Perubahan langsung tayang di Leaderboard publik.
-              </p>
-            </div>
+    <div className="space-y-4">
+      {/* Compact Operational Header + Category Switcher */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-poster text-xl sm:text-2xl text-[#161616] leading-tight">
+              Kelola Juara &amp; Klasemen Sistem Swiss
+            </h1>
+            {leaderboard && (
+              <span className="font-mono text-[11px] font-bold text-[#1560DB]">
+                · {leaderboard.last_updated_label}
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-xs font-semibold text-[#161616]/70">
+            Pilih cepat Juara 1–3 dari peserta terverifikasi atau ubah poin 7 babak, Buchholz (BH), dan Sonneborn-Berger (SB).
+          </p>
+        </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              {!confirmReset ? (
-                <button
-                  type="button"
-                  disabled={resetting || loading}
-                  onClick={() => setConfirmReset(true)}
-                  className="btn-3d inline-flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0] px-3.5 py-2.5 text-xs font-extrabold text-[#161616] cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Reset Awal</span>
-                </button>
-              ) : (
-                <div className="flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] bg-[#FEE2E2] px-3 py-2 shadow-[3px_3px_0_#161616]">
-                  <span className="text-[11px] font-extrabold text-[#991B1B]">
-                    Reset {activeCategoryName}?
-                  </span>
-                  <button
-                    type="button"
-                    disabled={resetting}
-                    onClick={handleResetCategory}
-                    className="rounded-lg border-2 border-[#161616] bg-[#E45858] px-2.5 py-0.5 text-[11px] font-extrabold text-white cursor-pointer"
-                  >
-                    {resetting ? '...' : 'Ya'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmReset(false)}
-                    className="rounded-lg border-2 border-[#161616] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#161616] cursor-pointer"
-                  >
-                    Batal
-                  </button>
-                </div>
-              )}
-
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {!confirmReset ? (
+            <button
+              type="button"
+              disabled={resetting || loading}
+              onClick={() => setConfirmReset(true)}
+              className="btn-3d inline-flex items-center gap-1.5 rounded-xl border-2 border-[#161616] bg-white px-3 py-2 text-xs font-extrabold text-[#161616] cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset Awal</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#161616] bg-[#FEE2E2] px-2.5 py-1.5 shadow-[2px_2px_0_#161616]">
+              <span className="text-[11px] font-extrabold text-[#991B1B]">
+                Reset {activeCategoryName}?
+              </span>
               <button
                 type="button"
-                disabled={saving || loading}
-                onClick={handleSavePublish}
-                className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#161616] cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                disabled={resetting}
+                onClick={handleResetCategory}
+                className="rounded-lg border border-[#161616] bg-[#E45858] px-2 py-0.5 text-[11px] font-extrabold text-white cursor-pointer"
               >
-                <Save className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {saving
-                    ? 'Menyimpan...'
-                    : dirty
-                    ? 'Simpan & Publikasikan Klasemen*'
-                    : 'Simpan & Publikasikan Klasemen'}
-                </span>
+                {resetting ? '...' : 'Ya'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="rounded-lg border border-[#161616] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#161616] cursor-pointer"
+              >
+                Batal
               </button>
             </div>
-          </div>
-        </div>
-
-        <div className="poster-chess-stripe h-3 w-full border-y-[2.5px] border-[#161616]" />
-
-        {/* Category Switcher Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F4EFE0] px-5 py-3.5">
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat, idx) => {
-              const active = cat.category_id === selectedCategoryId;
-              const piece = CATEGORY_PIECE_GLYPHS[idx % CATEGORY_PIECE_GLYPHS.length];
-              return (
-                <button
-                  key={cat.category_id}
-                  type="button"
-                  onClick={() => handleCategorySwitch(cat.category_id)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] px-4 py-2 text-xs font-extrabold transition-transform cursor-pointer whitespace-nowrap ${
-                    active
-                      ? 'poster-gold-halftone text-[#161616] shadow-[3px_3px_0_#161616] -translate-y-0.5'
-                      : 'bg-white text-[#161616]/85 hover:bg-[#FFF9E6]'
-                  }`}
-                >
-                  <span className="text-sm leading-none" aria-hidden="true">
-                    {piece}
-                  </span>
-                  <span>{cat.category_name}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {leaderboard && (
-            <span className="font-mono text-[11px] font-extrabold text-[#1560DB]">
-              {leaderboard.last_updated_label}
-            </span>
           )}
+
+          <button
+            type="button"
+            disabled={saving || loading}
+            onClick={handleSavePublish}
+            className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#161616] cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+          >
+            <Save className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {saving
+                ? 'Menyimpan...'
+                : dirty
+                ? 'Simpan & Publikasikan*'
+                : 'Simpan & Publikasikan'}
+            </span>
+          </button>
         </div>
+      </div>
+
+      {/* Category Switcher Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-[2.5px] border-[#161616] bg-[#EAE2CC] px-3.5 py-2.5 shadow-[4px_4px_0_#161616]">
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat, idx) => {
+            const active = cat.category_id === selectedCategoryId;
+            const piece = CATEGORY_PIECE_GLYPHS[idx % CATEGORY_PIECE_GLYPHS.length];
+            return (
+              <button
+                key={cat.category_id}
+                type="button"
+                onClick={() => handleCategorySwitch(cat.category_id)}
+                className={`inline-flex items-center gap-1.5 rounded-xl border-2 border-[#161616] px-3.5 py-1.5 text-xs font-extrabold transition-transform cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'poster-gold-halftone text-[#161616] shadow-[3px_3px_0_#161616] -translate-y-0.5'
+                    : 'bg-white text-[#161616]/85 hover:bg-[#FFF9E6]'
+                }`}
+              >
+                <span className="text-sm leading-none" aria-hidden="true">
+                  {piece}
+                </span>
+                <span>{cat.category_name}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-extrabold text-[#161616]/75">
+          <Trophy className="h-3.5 w-3.5 text-[#1560DB]" aria-hidden="true" />
+          <span>{sortedPreview.length} peserta pada kategori ini</span>
+        </span>
       </div>
 
       {formError && (

@@ -130,70 +130,62 @@ export function ReportsExportView({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header & Role-Aware Tabs */}
-      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
-        <div className="poster-sunburst px-5 py-6 sm:px-7 text-white flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5 max-w-2xl">
-            <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFD426]">
-              {isTimPertandingan
-                ? 'SWISS-MANAGER EXPORT · TIM PERTANDINGAN'
-                : 'REKAPITULASI & EKSPOR DATA RESMI'}
-            </p>
-            <h1 className="font-poster poster-title-shadow text-2xl sm:text-3xl text-white leading-tight">
-              {isTimPertandingan
-                ? 'Daftar Final Peserta & Ekspor CSV Swiss-Manager'
-                : 'Laporan Rekapitulasi & Ekspor CSV'}
-            </h1>
-            <p className="text-xs sm:text-sm font-medium text-white/90">
-              {isTimPertandingan
-                ? 'Akses khusus Tim Pertandingan: hanya menampilkan dan mengekspor peserta berstatus akhir Terverifikasi.'
-                : 'Seluruh tabel rekap dihitung langsung dari data transaksi terbaru tanpa entri manual.'}
-            </p>
-          </div>
+    <div className="space-y-4">
+      {/* Compact Command Bar: Title + Tab Switch + CSV Export */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-poster text-xl sm:text-2xl text-[#161616] leading-tight">
+            {isTimPertandingan
+              ? 'Daftar Final Peserta & Ekspor CSV Swiss-Manager'
+              : 'Laporan Rekapitulasi & Ekspor CSV'}
+          </h1>
+          <p className="mt-0.5 text-xs font-semibold text-[#161616]/70">
+            {isTimPertandingan
+              ? 'Khusus Tim Pertandingan: hanya menampilkan dan mengekspor peserta berstatus akhir Terverifikasi.'
+              : 'Seluruh tabel rekap dihitung langsung dari data transaksi terbaru tanpa entri manual.'}
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {canSeeParticipants && canSeePayments && (
-              <div className="inline-flex rounded-xl border-[2.5px] border-[#161616] bg-[#EAE2CC] p-1 gap-1 shadow-[3px_3px_0_#161616]">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('participants')}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
-                    activeTab === 'participants'
-                      ? 'bg-[#161616] text-[#FFD426]'
-                      : 'text-[#161616] hover:bg-white/70'
-                  }`}
-                >
-                  Rekap Peserta
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('payments')}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
-                    activeTab === 'payments'
-                      ? 'bg-[#161616] text-[#FFD426]'
-                      : 'text-[#161616] hover:bg-white/70'
-                  }`}
-                >
-                  Rekap Pembayaran
-                </button>
-              </div>
-            )}
-
-            {canExportCsv && activeTab === 'participants' && (
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {canSeeParticipants && canSeePayments && (
+            <div className="inline-flex rounded-xl border-2 border-[#161616] bg-[#EAE2CC] p-1 gap-1 shadow-[2px_2px_0_#161616]">
               <button
                 type="button"
-                disabled={exporting}
-                onClick={handleExportCsv}
-                className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold text-[#161616] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                onClick={() => setActiveTab('participants')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+                  activeTab === 'participants'
+                    ? 'bg-[#161616] text-[#FFD426]'
+                    : 'text-[#161616] hover:bg-white/70'
+                }`}
               >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                <span>{exporting ? 'Menyiapkan CSV...' : 'Ekspor CSV (Swiss-Manager)'}</span>
+                Rekap Peserta
               </button>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('payments')}
+                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold cursor-pointer whitespace-nowrap ${
+                  activeTab === 'payments'
+                    ? 'bg-[#161616] text-[#FFD426]'
+                    : 'text-[#161616] hover:bg-white/70'
+                }`}
+              >
+                Rekap Pembayaran
+              </button>
+            </div>
+          )}
+
+          {canExportCsv && activeTab === 'participants' && (
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={handleExportCsv}
+              className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#161616] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{exporting ? 'Menyiapkan CSV...' : 'Ekspor CSV (Swiss-Manager)'}</span>
+            </button>
+          )}
         </div>
-        <div className="poster-chess-stripe h-3 w-full border-t-[2.5px] border-[#161616]" />
       </div>
 
       {/* TAB 1: REKAP PESERTA (UC-14 & UC-16) */}

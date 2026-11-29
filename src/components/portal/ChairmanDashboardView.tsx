@@ -92,46 +92,40 @@ export function ChairmanDashboardView({ onNotify }: ChairmanDashboardViewProps) 
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Top Bar: Sunburst Championship Banner + Period Filter + Export CSV (WF-05) */}
-      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
-        <div className="poster-sunburst px-5 py-6 sm:px-7 text-white flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFD426]">
-              EXECUTIVE MONITORING · KETUA PELAKSANA
-            </p>
-            <h1 className="font-poster poster-title-shadow text-2xl sm:text-3xl text-white">
-              Dashboard Pendaftaran (MIS)
-            </h1>
-            <p className="text-xs sm:text-sm font-medium text-white/90">
-              {data.competition.competition_name} · Dihitung langsung dari transaksi basis data secara real-time
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              aria-label="Filter periode pendaftaran"
-              value={daysFilter}
-              onChange={(e) => setDaysFilter(Number(e.target.value))}
-              className="rounded-xl border-[2.5px] border-[#161616] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616]"
-            >
-              <option value={0}>Semua Periode</option>
-              <option value={7}>7 Hari Terakhir</option>
-              <option value={3}>3 Hari Terakhir</option>
-            </select>
-
-            <button
-              type="button"
-              disabled={exporting}
-              onClick={handleExportCsv}
-              className="btn-3d btn-3d-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold text-[#161616] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>{exporting ? 'Mengekspor...' : 'Ekspor CSV'}</span>
-            </button>
-          </div>
+    <div className="space-y-4">
+      {/* Compact Command Bar: Title + Period Filter + Export CSV */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-poster text-xl sm:text-2xl text-[#161616] leading-tight">
+            Dashboard Pendaftaran (MIS)
+          </h1>
+          <p className="mt-0.5 text-xs font-semibold text-[#161616]/70">
+            {data.competition.competition_name} · Ringkasan real-time langsung dari transaksi basis data
+          </p>
         </div>
-        <div className="poster-chess-stripe h-3 w-full border-t-[2.5px] border-[#161616]" />
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <select
+            aria-label="Filter periode pendaftaran"
+            value={daysFilter}
+            onChange={(e) => setDaysFilter(Number(e.target.value))}
+            className="rounded-xl border-2 border-[#161616] bg-white px-3 py-2 text-xs font-extrabold text-[#161616] shadow-[2px_2px_0_#161616]"
+          >
+            <option value={0}>Semua Periode</option>
+            <option value={7}>7 Hari Terakhir</option>
+            <option value={3}>3 Hari Terakhir</option>
+          </select>
+
+          <button
+            type="button"
+            disabled={exporting}
+            onClick={handleExportCsv}
+            className="btn-3d btn-3d-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#161616] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>{exporting ? 'Mengekspor...' : 'Ekspor CSV'}</span>
+          </button>
+        </div>
       </div>
 
       {/* 4 Core KPI Indicators (Tabel 4.2) */}

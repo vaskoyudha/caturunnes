@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, LogOut } from 'lucide-react';
+import {
+  ArrowLeft,
+  FileSpreadsheet,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ShieldCheck,
+  Trophy,
+  X,
+} from 'lucide-react';
 import {
   CategoryWithQuota,
   Competition,
@@ -50,6 +59,100 @@ function defaultTabForRole(role: PublicUser['role']): PortalTab {
   }
 }
 
+interface StaffNavItem {
+  id: PortalTab;
+  label: string;
+  shortDesc: string;
+  icon: typeof ShieldCheck;
+}
+
+function getStaffNavItems(role: PublicUser['role']): StaffNavItem[] {
+  if (role === 'ADMIN') {
+    return [
+      {
+        id: 'verification',
+        label: 'Verifikasi KTP & Bayar',
+        shortDesc: 'Antrean split-screen peserta',
+        icon: ShieldCheck,
+      },
+      {
+        id: 'winners',
+        label: 'Kelola Pemenang',
+        shortDesc: 'Podium & klasemen Swiss',
+        icon: Trophy,
+      },
+      {
+        id: 'dashboard',
+        label: 'Ringkasan MIS',
+        shortDesc: 'KPI & grafik pendaftaran',
+        icon: LayoutDashboard,
+      },
+      {
+        id: 'reports',
+        label: 'Laporan & CSV',
+        shortDesc: 'Rekap peserta & pembayaran',
+        icon: FileSpreadsheet,
+      },
+    ];
+  }
+  if (role === 'KESTARI') {
+    return [
+      {
+        id: 'verification',
+        label: 'Antrean Verifikasi',
+        shortDesc: 'Periksa berkas KTP / KTM',
+        icon: ShieldCheck,
+      },
+      {
+        id: 'reports',
+        label: 'Rekap Peserta & CSV',
+        shortDesc: 'Ekspor daftar peserta',
+        icon: FileSpreadsheet,
+      },
+    ];
+  }
+  if (role === 'BENDAHARA') {
+    return [
+      {
+        id: 'verification',
+        label: 'Verifikasi Pembayaran',
+        shortDesc: 'Cek bukti QRIS & transfer',
+        icon: ShieldCheck,
+      },
+      {
+        id: 'reports',
+        label: 'Rekap Pembayaran',
+        shortDesc: 'Ringkasan penerimaan sah',
+        icon: FileSpreadsheet,
+      },
+    ];
+  }
+  if (role === 'KETUA_PELAKSANA') {
+    return [
+      {
+        id: 'dashboard',
+        label: 'Dashboard MIS',
+        shortDesc: 'Monitoring real-time',
+        icon: LayoutDashboard,
+      },
+      {
+        id: 'reports',
+        label: 'Laporan & CSV',
+        shortDesc: 'Rekap peserta & kas',
+        icon: FileSpreadsheet,
+      },
+    ];
+  }
+  return [
+    {
+      id: 'reports',
+      label: 'Ekspor Swiss-Manager',
+      shortDesc: 'Daftar final terverifikasi',
+      icon: FileSpreadsheet,
+    },
+  ];
+}
+
 export function PortalWorkspace({
   user,
   competitions,
@@ -65,6 +168,9 @@ export function PortalWorkspace({
   );
   const [myRegistrations, setMyRegistrations] = useState<RegistrationDetail[]>([]);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const isStaffRole = Boolean(user && user.role !== 'PESERTA');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -88,6 +194,7 @@ export function PortalWorkspace({
   useEffect(() => {
     if (!user) return;
     setActiveTab(defaultTabForRole(user.role));
+    setMobileSidebarOpen(false);
     if (user.role === 'PESERTA') {
       loadMyRegistrations();
     }
@@ -102,39 +209,283 @@ export function PortalWorkspace({
     setAuthToken(null);
     onUserChange(null);
     setMyRegistrations([]);
+    setMobileSidebarOpen(false);
     onNotify('Anda telah keluar dari portal UKM Catur UNNES.');
   };
 
-  // Build strict role-based navigation links
-  const roleNavItems: { id: PortalTab; label: string }[] = user
-    ? user.role === 'PESERTA'
-      ? [
-          { id: 'register-wizard', label: 'Formulir Pendaftaran' },
-          { id: 'my-status', label: `Status Pendaftaran (${myRegistrations.length})` },
-        ]
-      : user.role === 'ADMIN'
-      ? [
-          { id: 'verification', label: 'Verifikasi KTP & Bayar' },
-          { id: 'winners', label: 'Kelola Pemenang' },
-          { id: 'dashboard', label: 'Ringkasan' },
-          { id: 'reports', label: 'Laporan & CSV' },
-        ]
-      : user.role === 'KESTARI'
-      ? [
-          { id: 'verification', label: 'Antrean Verifikasi' },
-          { id: 'reports', label: 'Rekap Peserta & CSV' },
-        ]
-      : user.role === 'BENDAHARA'
-      ? [
-          { id: 'verification', label: 'Verifikasi Pembayaran' },
-          { id: 'reports', label: 'Rekap Pembayaran' },
-        ]
-      : user.role === 'KETUA_PELAKSANA'
-      ? [
-          { id: 'dashboard', label: 'Dashboard' },
-          { id: 'reports', label: 'Laporan & CSV' },
-        ]
-      : [{ id: 'reports', label: 'Ekspor CSV Terverifikasi' }]
+  // =========================================================================
+  // ADMIN & COMMITTEE SHELL: Full-Width Left Sidebar + Top Breadcrumb Bar
+  // =========================================================================
+  if (isStaffRole && user) {
+    const staffNavItems = getStaffNavItems(user.role);
+    const activeNavObj =
+      staffNavItems.find((item) => item.id === activeTab) ?? staffNavItems[0];
+    const initials = user.full_name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('');
+
+    const sidebarContent = (
+      <div className="flex h-full flex-col justify-between poster-blueprint-blue text-white">
+        {/* Top Brand + Nav */}
+        <div className="flex flex-col min-h-0">
+          <div className="px-5 py-4 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={onBackToLanding}
+              className="flex items-center gap-2.5 text-left cursor-pointer group"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#161616] bg-[#FFD426] text-lg font-extrabold text-[#161616] shadow-[2px_2px_0_#161616] group-hover:-translate-y-0.5 transition-transform">
+                ♔
+              </span>
+              <div className="min-w-0">
+                <p className="font-poster text-base leading-none text-white tracking-tight">
+                  CATUR UNNES
+                </p>
+                <p className="mt-1 font-mono text-[10px] font-bold text-[#FFD426] truncate">
+                  Panel Panitia · 2026
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="lg:hidden rounded-lg border-2 border-[#161616] bg-white p-1.5 text-[#161616] cursor-pointer"
+              aria-label="Tutup navigasi"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div
+            className="h-2.5 w-full border-y-2 border-[#161616] poster-chess-stripe shrink-0"
+            aria-hidden="true"
+          />
+
+          <div className="px-3.5 pt-4 pb-2">
+            <p className="px-2 font-mono text-[10px] font-extrabold uppercase tracking-wider text-blue-200/90">
+              Menu Operasional
+            </p>
+          </div>
+
+          <nav
+            className="flex-1 overflow-y-auto px-3.5 space-y-2 pb-4"
+            aria-label="Navigasi dashboard panitia"
+          >
+            {staffNavItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    setMobileSidebarOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left transition-all cursor-pointer ${
+                    isActive
+                      ? 'poster-gold-halftone border-2 border-[#161616] text-[#161616] shadow-[3px_3px_0_#161616]'
+                      : 'border-2 border-transparent text-white/90 hover:bg-white/12 hover:border-white/25'
+                  }`}
+                >
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 ${
+                      isActive
+                        ? 'border-[#161616] bg-white text-[#1560DB]'
+                        : 'border-white/25 bg-black/15 text-[#FFD426]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold leading-tight truncate">
+                      {item.label}
+                    </p>
+                    <p
+                      className={`mt-0.5 text-[10px] font-semibold truncate ${
+                        isActive ? 'text-[#161616]/75' : 'text-blue-100/80'
+                      }`}
+                    >
+                      {item.shortDesc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Profile & Actions */}
+        <div className="border-t-2 border-[#161616] bg-[#0F48B0]/85 p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2.5 rounded-xl border-2 border-[#161616] bg-[#F4EFE0] px-3 py-2 text-[#161616] shadow-[2px_2px_0_#161616]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-[#161616] bg-[#FFD426] font-mono text-xs font-extrabold text-[#161616]">
+              {initials || 'AD'}
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold leading-tight truncate">
+                {user.full_name}
+              </p>
+              <p className="font-mono text-[10px] font-bold text-[#1560DB] truncate">
+                {roleToLabel(user.role)}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onBackToLanding}
+              className="btn-3d btn-3d-gold inline-flex items-center justify-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold text-[#161616] whitespace-nowrap cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Beranda</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="btn-3d btn-3d-vermilion inline-flex items-center justify-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-extrabold whitespace-nowrap cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+
+    return (
+      <div className="min-h-screen flex poster-parchment text-[#161616] relative">
+        {/* Desktop Persistent Left Sidebar (260px) */}
+        <aside className="hidden lg:block w-[260px] shrink-0 sticky top-0 h-screen border-r-[3px] border-[#161616] z-30 print:hidden">
+          {sidebarContent}
+        </aside>
+
+        {/* Mobile / Tablet Slide-Over Sidebar Drawer */}
+        {mobileSidebarOpen && (
+          <div className="fixed inset-0 z-50 flex lg:hidden print:hidden">
+            <div
+              className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+              onClick={() => setMobileSidebarOpen(false)}
+              aria-hidden="true"
+            />
+            <aside className="relative z-10 w-[272px] max-w-[85vw] h-full border-r-[3px] border-[#161616] shadow-[8px_0_0_rgba(22,22,22,0.35)]">
+              {sidebarContent}
+            </aside>
+          </div>
+        )}
+
+        {/* Right Full-Width Content Column */}
+        <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+          {/* Compact Single-Row Top Context Header */}
+          <header className="sticky top-0 z-20 h-14 border-b-[2.5px] border-[#161616] bg-[#F4EFE0]/95 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-4 print:hidden">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(true)}
+                className="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#161616] bg-[#FFD426] text-[#161616] shadow-[2px_2px_0_#161616] cursor-pointer"
+                aria-label="Buka menu panitia"
+              >
+                <Menu className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0">
+                <span className="hidden sm:inline font-bold text-[#161616]/55 whitespace-nowrap">
+                  Portal Panitia
+                </span>
+                <span className="hidden sm:inline text-[#161616]/35" aria-hidden="true">
+                  /
+                </span>
+                <span className="font-poster text-sm sm:text-base text-[#161616] truncate">
+                  {activeNavObj?.label ?? 'Dashboard'}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-xs font-bold text-[#161616]/75 shrink-0">
+              <span className="hidden md:inline whitespace-nowrap">
+                Kejuaraan Catur UNNES 2026
+              </span>
+              <span className="hidden md:inline text-[#161616]/35" aria-hidden="true">
+                ·
+              </span>
+              <span className="font-extrabold text-[#1560DB] whitespace-nowrap">
+                {roleToLabel(user.role)}
+              </span>
+            </div>
+          </header>
+
+          {/* Spacious Full-Width Workspace Viewport */}
+          <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5">
+            {user.role === 'ADMIN' ? (
+              activeTab === 'verification' ? (
+                <VerificationQueueView
+                  user={user}
+                  categories={categories}
+                  onNotify={onNotify}
+                />
+              ) : activeTab === 'winners' ? (
+                <AdminWinnerManagerView
+                  categories={categories}
+                  onNotify={onNotify}
+                />
+              ) : activeTab === 'dashboard' ? (
+                <ChairmanDashboardView onNotify={onNotify} />
+              ) : (
+                <ReportsExportView
+                  user={user}
+                  categories={categories}
+                  onNotify={onNotify}
+                />
+              )
+            ) : user.role === 'KESTARI' || user.role === 'BENDAHARA' ? (
+              activeTab === 'verification' ? (
+                <VerificationQueueView
+                  user={user}
+                  categories={categories}
+                  onNotify={onNotify}
+                />
+              ) : (
+                <ReportsExportView
+                  user={user}
+                  categories={categories}
+                  onNotify={onNotify}
+                />
+              )
+            ) : user.role === 'KETUA_PELAKSANA' ? (
+              activeTab === 'dashboard' ? (
+                <ChairmanDashboardView onNotify={onNotify} />
+              ) : (
+                <ReportsExportView
+                  user={user}
+                  categories={categories}
+                  onNotify={onNotify}
+                />
+              )
+            ) : (
+              <ReportsExportView
+                user={user}
+                categories={categories}
+                onNotify={onNotify}
+              />
+            )}
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // AUTH & PARTICIPANT PORTAL SHELL (UNCHANGED)
+  // =========================================================================
+  const participantNavItems: { id: PortalTab; label: string }[] = user
+    ? [
+        { id: 'register-wizard', label: 'Formulir Pendaftaran' },
+        { id: 'my-status', label: `Status Pendaftaran (${myRegistrations.length})` },
+      ]
     : [];
 
   return (
@@ -186,7 +537,7 @@ export function PortalWorkspace({
                 className="hidden md:flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#161616]/85"
                 aria-label="Navigasi modul portal"
               >
-                {roleNavItems.map((item) => {
+                {participantNavItems.map((item) => {
                   const isActive = activeTab === item.id;
                   return (
                     <button
@@ -246,7 +597,7 @@ export function PortalWorkspace({
         )}
 
         {/* Mobile Role Nav Strip */}
-        {user && roleNavItems.length > 1 && (
+        {user && participantNavItems.length > 1 && (
           <div
             className={`pointer-events-auto md:hidden bg-[#EAE2CC] px-3 py-2 flex items-center gap-2 overflow-x-auto transition-all duration-300 ${
               isScrolled
@@ -254,7 +605,7 @@ export function PortalWorkspace({
                 : 'w-full border-b-2 border-[#161616]/25'
             }`}
           >
-            {roleNavItems.map((item) => (
+            {participantNavItems.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -276,76 +627,23 @@ export function PortalWorkspace({
             onAuthenticated={(loggedInUser) => onUserChange(loggedInUser)}
             onNotify={onNotify}
           />
-        ) : user.role === 'PESERTA' ? (
-          activeTab === 'register-wizard' ? (
-            <RegistrationWizardView
-              user={user}
-              competitions={competitions}
-              categories={categories}
-              initialCategoryId={initialCategoryId}
-              onSuccess={async () => {
-                await Promise.all([loadMyRegistrations(), onRefreshPublicData()]);
-                setActiveTab('my-status');
-              }}
-              onNotify={onNotify}
-            />
-          ) : (
-            <ParticipantStatusView
-              registrations={myRegistrations}
-              onRefresh={loadMyRegistrations}
-              onGoToRegister={() => setActiveTab('register-wizard')}
-              onNotify={onNotify}
-            />
-          )
-        ) : user.role === 'ADMIN' ? (
-          activeTab === 'verification' ? (
-            <VerificationQueueView
-              user={user}
-              categories={categories}
-              onNotify={onNotify}
-            />
-          ) : activeTab === 'winners' ? (
-            <AdminWinnerManagerView
-              categories={categories}
-              onNotify={onNotify}
-            />
-          ) : activeTab === 'dashboard' ? (
-            <ChairmanDashboardView onNotify={onNotify} />
-          ) : (
-            <ReportsExportView
-              user={user}
-              categories={categories}
-              onNotify={onNotify}
-            />
-          )
-        ) : user.role === 'KESTARI' || user.role === 'BENDAHARA' ? (
-          activeTab === 'verification' ? (
-            <VerificationQueueView
-              user={user}
-              categories={categories}
-              onNotify={onNotify}
-            />
-          ) : (
-            <ReportsExportView
-              user={user}
-              categories={categories}
-              onNotify={onNotify}
-            />
-          )
-        ) : user.role === 'KETUA_PELAKSANA' ? (
-          activeTab === 'dashboard' ? (
-            <ChairmanDashboardView onNotify={onNotify} />
-          ) : (
-            <ReportsExportView
-              user={user}
-              categories={categories}
-              onNotify={onNotify}
-            />
-          )
-        ) : (
-          <ReportsExportView
+        ) : activeTab === 'register-wizard' ? (
+          <RegistrationWizardView
             user={user}
+            competitions={competitions}
             categories={categories}
+            initialCategoryId={initialCategoryId}
+            onSuccess={async () => {
+              await Promise.all([loadMyRegistrations(), onRefreshPublicData()]);
+              setActiveTab('my-status');
+            }}
+            onNotify={onNotify}
+          />
+        ) : (
+          <ParticipantStatusView
+            registrations={myRegistrations}
+            onRefresh={loadMyRegistrations}
+            onGoToRegister={() => setActiveTab('register-wizard')}
             onNotify={onNotify}
           />
         )}
