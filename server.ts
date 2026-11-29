@@ -190,9 +190,14 @@ async function startServer() {
   });
 
   app.get('/api/auth/setup-status', (_req, res) => {
+    const demoParticipantPasscode = getDemoParticipantEnvPasscode();
     res.json({
       needsCommitteeSetup: !isCommitteeConfigured(),
       needsDemoParticipantSetup: !isDemoParticipantConfigured(),
+      // Demo participant passcode is intentionally exposed so the preview
+      // quick-fill works; committee passcodes are never sent to the client.
+      demoParticipantPassword:
+        demoParticipantPasscode.length >= 8 ? demoParticipantPasscode : null,
       committeeEmails: COMMITTEE_ACCOUNTS.map((a) => ({
         role: a.role,
         label: a.label,

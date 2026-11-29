@@ -360,8 +360,11 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
 
     setLoginEmail(email);
     const saved = activatedPreviewCreds ?? getSessionPreviewCreds();
+    const demoPass = setupStatus?.demoParticipantPassword ?? '';
     const matchedPass =
-      kind === 'participant' ? saved?.participantPassword : saved?.adminPassword;
+      kind === 'participant'
+        ? demoPass || saved?.participantPassword
+        : saved?.adminPassword;
 
     if (matchedPass) {
       setLoginPassword(matchedPass);
@@ -369,14 +372,28 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
       setJustRegisteredBanner(
         `Email & sandi tepat untuk ${email} sudah terisi otomatis. Klik "Masuk ke Portal"!`
       );
-    } else {
-      // Never leave a mismatched password from another role in the password field
-      setLoginPassword('');
-      setJustRegisteredBanner(null);
-      setLoginError(
-        `Sandi untuk ${email} sudah diaktifkan pada sesi sebelumnya. Masukkan sandi yang telah Anda simpan, atau atur variabel lingkungan pada Settings.`
-      );
+      return;
     }
+
+    // Never leave a mismatched password from another role in the password field
+    setLoginPassword('');
+    if (kind === 'admin') {
+      setJustRegisteredBanner(
+        `Email ${email} sudah terisi. Masukkan sandi panitia untuk melanjutkan.`
+      );
+      return;
+    }
+    setJustRegisteredBanner(null);
+    setLoginError(
+      `Sandi akun demo belum tersedia. Atur DEMO_PARTICIPANT_PASSCODE di server atau aktifkan lewat formulir setup.`
+    );
+  };
+
+  const handleFillDemoFromRegister = () => {
+    const email =
+      setupStatus?.demoParticipantEmails?.[0]?.email ?? 'peserta@catur.unnes.ac.id';
+    switchMode('login');
+    void handleSelectDemoAccount(email, 'participant');
   };
 
   const currentSlide = SHOWCASE_SLIDES[activeSlide];
@@ -722,6 +739,11 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                                         <p className="font-mono text-[10px] text-[#15803D] truncate">
                                           {acc.email}
                                         </p>
+                                        {setupStatus.demoParticipantPassword && (
+                                          <p className="font-mono text-[10px] font-bold text-[#1560DB] truncate">
+                                            Sandi: {setupStatus.demoParticipantPassword}
+                                          </p>
+                                        )}
                                       </button>
                                     );
                                   })}
@@ -941,6 +963,15 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                     >
                       <span>{regBusy ? 'Mendaftarkan Akun...' : 'Daftar Akun Peserta'}</span>
                       <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleFillDemoFromRegister}
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#161616]/45 bg-[#F4EFE0]/60 px-4 py-2.5 text-xs font-extrabold text-[#1560DB] hover:border-[#161616] hover:bg-[#FFD426]/40 cursor-pointer"
+                    >
+                      <Wand2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Coba akun demo tanpa mendaftar</span>
                     </button>
                   </form>
                 </motion.div>

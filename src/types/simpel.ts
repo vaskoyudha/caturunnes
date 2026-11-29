@@ -135,6 +135,7 @@ export interface AuthSetupStatus {
   needsDemoParticipantSetup: boolean;
   committeeEmails: { role: UserRole; label: string; email: string }[];
   demoParticipantEmails: { role: UserRole; label: string; email: string }[];
+  demoParticipantPassword: string | null;
 }
 
 export type RoundOutcome = 'W' | 'D' | 'L';
