@@ -49,7 +49,7 @@ import { TimelineSection } from './components/TimelineSection';
 import { WelcomeProjectModal } from './components/WelcomeProjectModal';
 import { PortalWorkspace } from './components/portal/PortalWorkspace';
 
-const WELCOME_SEEN_KEY = 'simpel_unnes_intro_seen_v1';
+const WELCOME_SEEN_KEY = 'simpel_unnes_intro_seen_v2';
 
 type AppRouteMode = 'landing' | 'leaderboard' | 'portal';
 
@@ -133,8 +133,11 @@ export default function App() {
 
   // Modals & UI feedback
   const [isWelcomeModalOpen, setIsWelcomeModalOpen] = useState<boolean>(() => {
+    // The intro card belongs to the landing page only; the portal and
+    // leaderboard routes must never be covered by it.
+    if (initialRoute.mode !== 'landing') return false;
     try {
-      return window.sessionStorage.getItem(WELCOME_SEEN_KEY) !== '1';
+      return window.localStorage.getItem(WELCOME_SEEN_KEY) !== '1';
     } catch {
       return true;
     }
@@ -148,7 +151,7 @@ export default function App() {
   const closeWelcomeModal = useCallback(() => {
     setIsWelcomeModalOpen(false);
     try {
-      window.sessionStorage.setItem(WELCOME_SEEN_KEY, '1');
+      window.localStorage.setItem(WELCOME_SEEN_KEY, '1');
     } catch {
       // Ignore storage errors in restricted browsing contexts
     }
@@ -315,7 +318,6 @@ export default function App() {
           onBackToLanding={() => navigateHome()}
           onNotify={showToast}
         />
-        {welcomeModalNode}
         {toastNode}
       </>
     );
@@ -338,7 +340,6 @@ export default function App() {
           onClose={() => setIsGuidebookOpen(false)}
           onProceedToRegister={() => openPortal()}
         />
-        {welcomeModalNode}
         {toastNode}
       </>
     );

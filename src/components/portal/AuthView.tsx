@@ -86,7 +86,7 @@ function generateRandomReadablePass(prefix: string): string {
 export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [setupStatus, setSetupStatus] = useState<AuthSetupStatus | null>(null);
-  const [showCommitteeList, setShowCommitteeList] = useState(true);
+  const [showCommitteeList, setShowCommitteeList] = useState(false);
   const [justRegisteredBanner, setJustRegisteredBanner] = useState<string | null>(null);
 
   // Rotating visual showcase state (Right panel)
