@@ -221,72 +221,79 @@ export function VerificationQueueView({
   const revisionCount = queue.filter((q) => q.status_akhir === 'Perlu Perbaikan').length;
 
   return (
-    <div className="space-y-5">
-      {/* Header & Role Indicator */}
-      <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 shadow-[5px_5px_0_#161616] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1560DB]">
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {isAdmin
-                  ? 'Panel Admin Utama · Verifikasi Identitas & Pembayaran'
-                  : isKestari
-                  ? 'Panel Kestari · Verifikasi Administrasi'
-                  : 'Panel Bendahara · Verifikasi Pembayaran'}
-              </span>
+    <div className="space-y-6">
+      {/* Championship Header & Filter Command Center */}
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        <div className="poster-sunburst px-5 sm:px-7 py-5 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#FFD426]">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {isAdmin
+                    ? 'Panel Admin Utama · Verifikasi Identitas & Pembayaran'
+                    : isKestari
+                    ? 'Panel Kestari · Verifikasi Administrasi'
+                    : 'Panel Bendahara · Verifikasi Pembayaran'}
+                </span>
+              </p>
+              <h1 className="mt-1 font-poster poster-title-shadow text-2xl sm:text-3xl text-white">
+                Verifikasi Pendaftaran Peserta
+              </h1>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-blue-100">
+                Masuk sebagai <span className="font-extrabold text-[#FFD426]">{user.full_name}</span> · Kejuaraan Catur UNNES 2026
+              </p>
             </div>
-            <h1 className="font-poster text-xl sm:text-2xl text-[#161616]">
-              Verifikasi Pendaftaran Peserta
-            </h1>
-            <p className="text-xs sm:text-sm font-medium text-[#161616]/75">
-              Masuk sebagai <span className="font-extrabold text-[#1560DB]">{user.full_name}</span> · Kejuaraan Catur UNNES 2026
-            </p>
-          </div>
 
-          {isAdmin ? (
-            <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-              <span className="rounded-xl border-2 border-[#161616] bg-[#FEF3C7] px-3 py-1.5 text-[#92400E] font-mono tabular-nums">
-                Menunggu: {pendingCount}
-              </span>
-              <span className="rounded-xl border-2 border-[#161616] bg-[#DCFCE7] px-3 py-1.5 text-[#14532D] font-mono tabular-nums">
-                Terverifikasi: {verifiedCount}
-              </span>
-              <span className="rounded-xl border-2 border-[#161616] bg-[#FEE2E2] px-3 py-1.5 text-[#991B1B] font-mono tabular-nums">
-                Perbaikan: {revisionCount}
-              </span>
-            </div>
-          ) : (
-            <div className="inline-flex rounded-xl border-2 border-[#161616] bg-[#EAE2CC] p-1 gap-1">
-              <span
-                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap ${
-                  isKestari ? 'bg-[#161616] text-white' : 'text-[#161616]/45'
-                }`}
-              >
-                Administrasi (Kestari)
-              </span>
-              <span
-                className={`rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap ${
-                  !isKestari ? 'bg-[#161616] text-white' : 'text-[#161616]/45'
-                }`}
-              >
-                Pembayaran (Bendahara)
-              </span>
-            </div>
-          )}
+            {isAdmin ? (
+              <div className="grid grid-cols-3 gap-2.5 text-center">
+                <div className="rounded-xl border-2 border-[#161616] poster-gold-halftone px-3.5 py-2 text-[#161616] shadow-[3px_3px_0_#161616]">
+                  <p className="text-[10px] font-extrabold">Menunggu</p>
+                  <p className="font-mono tabular-nums text-lg font-extrabold">{pendingCount}</p>
+                </div>
+                <div className="rounded-xl border-2 border-[#161616] poster-lime-halftone px-3.5 py-2 text-[#161616] shadow-[3px_3px_0_#161616]">
+                  <p className="text-[10px] font-extrabold">Terverifikasi</p>
+                  <p className="font-mono tabular-nums text-lg font-extrabold">{verifiedCount}</p>
+                </div>
+                <div className="rounded-xl border-2 border-[#161616] poster-coral-halftone px-3.5 py-2 text-white shadow-[3px_3px_0_#161616]">
+                  <p className="text-[10px] font-extrabold">Perbaikan</p>
+                  <p className="font-mono tabular-nums text-lg font-extrabold">{revisionCount}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="inline-flex rounded-xl border-2 border-[#161616] bg-[#EAE2CC] p-1 gap-1 shadow-[3px_3px_0_#161616]">
+                <span
+                  className={`rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap ${
+                    isKestari ? 'bg-[#161616] text-[#FFD426]' : 'text-[#161616]/45'
+                  }`}
+                >
+                  Administrasi (Kestari)
+                </span>
+                <span
+                  className={`rounded-lg px-3 py-1.5 text-xs font-extrabold whitespace-nowrap ${
+                    !isKestari ? 'bg-[#161616] text-[#FFD426]' : 'text-[#161616]/45'
+                  }`}
+                >
+                  Pembayaran (Bendahara)
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
+        <div className="h-3 w-full border-y-[3px] border-[#161616] poster-chess-stripe" aria-hidden="true" />
+
         {/* Filter Bar */}
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+        <div className="bg-[#F4EFE0]/70 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div className="sm:col-span-3">
-            <label htmlFor="vf-cat" className="block text-[11px] font-extrabold mb-1">
+            <label htmlFor="vf-cat" className="block text-[11px] font-extrabold mb-1 text-[#161616]">
               Kategori
             </label>
             <select
               id="vf-cat"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/50 px-3 py-2 text-xs font-bold"
+              className="w-full rounded-xl border-2 border-[#161616] bg-white px-3 py-2 text-xs font-bold shadow-[2px_2px_0_#161616]"
             >
               <option value="ALL">Semua kategori</option>
               {categories.map((c) => (
@@ -298,7 +305,7 @@ export function VerificationQueueView({
           </div>
 
           <div className="sm:col-span-3">
-            <label htmlFor="vf-status" className="block text-[11px] font-extrabold mb-1">
+            <label htmlFor="vf-status" className="block text-[11px] font-extrabold mb-1 text-[#161616]">
               {isAdmin
                 ? 'Status Verifikasi'
                 : `Status ${isKestari ? 'Administrasi' : 'Pembayaran'}`}
@@ -307,7 +314,7 @@ export function VerificationQueueView({
               id="vf-status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/50 px-3 py-2 text-xs font-bold"
+              className="w-full rounded-xl border-2 border-[#161616] bg-white px-3 py-2 text-xs font-bold shadow-[2px_2px_0_#161616]"
             >
               <option value="ALL">Semua status</option>
               <option value="PENDING">Menunggu Verifikasi</option>
@@ -319,7 +326,7 @@ export function VerificationQueueView({
           </div>
 
           <div className="sm:col-span-6">
-            <label htmlFor="vf-search" className="block text-[11px] font-extrabold mb-1">
+            <label htmlFor="vf-search" className="block text-[11px] font-extrabold mb-1 text-[#161616]">
               Cari Kode Registrasi / Nama Peserta / Institusi
             </label>
             <div className="relative">
@@ -333,7 +340,7 @@ export function VerificationQueueView({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="REG-2026-0001 atau nama peserta..."
-                className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/50 py-2 pl-9 pr-3 text-xs font-semibold focus:bg-white"
+                className="w-full rounded-xl border-2 border-[#161616] bg-white py-2 pl-9 pr-3 text-xs font-semibold shadow-[2px_2px_0_#161616] focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
               />
             </div>
           </div>
@@ -341,10 +348,10 @@ export function VerificationQueueView({
       </div>
 
       {/* Queue Table */}
-      <div className="overflow-hidden rounded-2xl border-[3px] border-[#161616] bg-white shadow-[5px_5px_0_#161616]">
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b-2 border-[#161616] bg-[#EAE2CC]">
+            <thead className="border-b-[3px] border-[#161616] poster-gold-halftone text-[#161616]">
               <tr>
                 <th className="px-4 py-3 font-extrabold">Kode</th>
                 <th className="px-4 py-3 font-extrabold">Nama Peserta</th>
@@ -564,9 +571,9 @@ export function VerificationQueueView({
 
             {/* ADMIN UNIFIED ONE-CLICK APPROVE BAR */}
             {isAdmin && (
-              <div className="rounded-2xl border-[3px] border-[#161616] bg-[#1560DB] p-4 text-white shadow-[5px_5px_0_#161616] flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-3xl border-[3.5px] border-[#161616] poster-blueprint-blue p-5 text-white shadow-[6px_6px_0_#161616] flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-poster text-sm sm:text-base text-white">
+                  <p className="font-poster text-base text-white poster-item-outline">
                     Verifikasi Cepat Admin Utama
                   </p>
                   <p className="text-[11px] font-medium text-blue-100">
@@ -581,7 +588,7 @@ export function VerificationQueueView({
                       selectedReg.payment?.payment_status === 'APPROVED')
                   }
                   onClick={handleApproveBoth}
-                  className="poster-btn inline-flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] bg-[#41CC2B] px-4 py-2.5 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616] cursor-pointer disabled:opacity-50"
+                  className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold cursor-pointer disabled:opacity-50"
                 >
                   <CheckCheck className="h-4 w-4" aria-hidden="true" />
                   <span>

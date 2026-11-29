@@ -138,13 +138,23 @@ export function PortalWorkspace({
     : [];
 
   return (
-    <div className="min-h-screen flex flex-col poster-parchment text-[#161616]">
+    <div className="min-h-screen flex flex-col poster-parchment text-[#161616] relative">
+      {/* Subtle atmospheric radial color glow behind parchment drafting grid */}
+      <div
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 12% 14%, rgba(21, 96, 219, 0.11) 0%, transparent 42%), radial-gradient(circle at 88% 18%, rgba(255, 212, 38, 0.16) 0%, transparent 38%), radial-gradient(circle at 50% 92%, rgba(65, 204, 43, 0.08) 0%, transparent 45%)',
+        }}
+        aria-hidden="true"
+      />
+
       {/* Morphing Portal Top Bar: Full-width at top -> Floating Pill on scroll */}
-      <header className="sticky top-0 z-40 h-16 pointer-events-none print:hidden">
+      <header className="sticky top-0 z-40 pointer-events-none print:hidden">
         <div
-          className={`pointer-events-auto mx-auto bg-[#F4EFE0]/95 backdrop-blur-sm transition-all duration-300 ease-out ${
+          className={`pointer-events-auto mx-auto bg-[#F4EFE0]/95 backdrop-blur-md transition-all duration-300 ease-out ${
             isScrolled
-              ? 'translate-y-2.5 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[1160px] h-14 sm:h-[58px] rounded-full border-[3px] border-[#161616] px-5 sm:px-7 shadow-[4px_4px_0_#161616]'
+              ? 'translate-y-2.5 w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] max-w-[1160px] h-14 sm:h-[60px] rounded-full border-[3px] border-[#161616] px-5 sm:px-7 shadow-[5px_5px_0_#161616]'
               : 'translate-y-0 w-full max-w-full h-16 rounded-none border-b-[3px] border-x-0 border-t-0 border-[#161616] px-4 sm:px-6 shadow-none'
           }`}
         >
@@ -173,23 +183,24 @@ export function PortalWorkspace({
 
             {user && (
               <nav
-                className="hidden md:flex items-center gap-6 text-sm font-bold text-[#161616]/80"
+                className="hidden md:flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#161616]/85"
                 aria-label="Navigasi modul portal"
               >
-                {roleNavItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                      activeTab === item.id
-                        ? 'text-[#1560DB] underline underline-offset-4 decoration-2'
-                        : 'hover:text-[#161616]'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
+                {roleNavItems.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      className={`nav-link-3d nav-link-3d-blue whitespace-nowrap shrink-0 cursor-pointer ${
+                        isActive ? 'nav-link-3d-active' : ''
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
               </nav>
             )}
 
@@ -225,6 +236,14 @@ export function PortalWorkspace({
             </div>
           </div>
         </div>
+
+        {/* Crisp Checkered Chess Trim visible when docked at top */}
+        {!isScrolled && (
+          <div
+            className="h-2.5 w-full border-b-[2.5px] border-[#161616] poster-chess-stripe-blue"
+            aria-hidden="true"
+          />
+        )}
 
         {/* Mobile Role Nav Strip */}
         {user && roleNavItems.length > 1 && (

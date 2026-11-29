@@ -7,6 +7,7 @@ import type { NextFunction, Request, Response } from 'express';
 import type { StoredLeaderboardPlayer } from './server/store.ts';
 import {
   COMMITTEE_ACCOUNTS,
+  DEMO_PARTICIPANT_ACCOUNTS,
   buildDashboardData,
   buildLeaderboardData,
   getCategoriesWithQuota,
@@ -50,23 +51,58 @@ function getCommitteeEnvPasscode(): string {
   return (process.env.COMMITTEE_PASSCODE ?? '').trim();
 }
 
+function getDemoParticipantEnvPasscode(): string {
+  return (process.env.DEMO_PARTICIPANT_PASSCODE ?? '').trim();
+}
+
+function isDemoParticipantEmail(email: string): boolean {
+  const lower = email.toLowerCase();
+  return DEMO_PARTICIPANT_ACCOUNTS.some((a) => a.email.toLowerCase() === lower);
+}
+
 function isCommitteeConfigured(): boolean {
   if (getCommitteeEnvPasscode().length >= 8) return true;
   const db = getStore();
   return Boolean(db.committee_passcode_hash);
 }
 
+function isDemoParticipantConfigured(): boolean {
+  if (getDemoParticipantEnvPasscode().length >= 8) return true;
+  const db = getStore();
+  return DEMO_PARTICIPANT_ACCOUNTS.every((acc) => {
+    const found = db.users.find(
+      (u) => u.email.toLowerCase() === acc.email.toLowerCase()
+    );
+    return Boolean(found && found.password_hash);
+  });
+}
+
+function verifyConstantTimeString(input: string, expected: string): boolean {
+  const a = crypto.createHash('sha256').update(input).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 function verifyCommitteePassword(password: string): boolean {
   const envPass = getCommitteeEnvPasscode();
   if (envPass.length >= 8) {
-    // Constant-time comparison against env passcode
-    const a = crypto.createHash('sha256').update(password).digest();
-    const b = crypto.createHash('sha256').update(envPass).digest();
-    return crypto.timingSafeEqual(a, b);
+    return verifyConstantTimeString(password, envPass);
   }
   const db = getStore();
   if (!db.committee_passcode_hash) return false;
   return verifyPassword(password, db.committee_passcode_hash);
+}
+
+function verifyParticipantPassword(
+  email: string,
+  password: string,
+  storedHash: string
+): boolean {
+  const envDemoPass = getDemoParticipantEnvPasscode();
+  if (isDemoParticipantEmail(email) && envDemoPass.length >= 8) {
+    return verifyConstantTimeString(password, envDemoPass);
+  }
+  return verifyPassword(password, storedHash);
 }
 
 function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
@@ -156,7 +192,13 @@ async function startServer() {
   app.get('/api/auth/setup-status', (_req, res) => {
     res.json({
       needsCommitteeSetup: !isCommitteeConfigured(),
+      needsDemoParticipantSetup: !isDemoParticipantConfigured(),
       committeeEmails: COMMITTEE_ACCOUNTS.map((a) => ({
+        role: a.role,
+        label: a.label,
+        email: a.email,
+      })),
+      demoParticipantEmails: DEMO_PARTICIPANT_ACCOUNTS.map((a) => ({
         role: a.role,
         label: a.label,
         email: a.email,
@@ -164,30 +206,57 @@ async function startServer() {
     });
   });
 
-  // One-time committee password bootstrap when COMMITTEE_PASSCODE env is unset
+  // One-time preview/admin credential activation when env passcodes are unset
   app.post('/api/auth/bootstrap-committee', (req, res) => {
-    if (isCommitteeConfigured()) {
+    const needAdmin = !isCommitteeConfigured();
+    const needParticipant = !isDemoParticipantConfigured();
+
+    if (!needAdmin && !needParticipant) {
       res.status(409).json({
-        error: 'Sandi panitia sudah dikonfigurasi dan tidak dapat diubah melalui form setup.',
+        error: 'Sandi Admin dan Peserta uji coba sudah dikonfigurasi dan terkunci.',
       });
       return;
     }
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const confirm = typeof req.body?.confirmPassword === 'string' ? req.body.confirmPassword : '';
-    if (password.length < 8) {
-      res.status(400).json({ error: 'Kata sandi panitia minimal 8 karakter.' });
+
+    const adminPassword =
+      typeof req.body?.adminPassword === 'string'
+        ? req.body.adminPassword
+        : typeof req.body?.password === 'string'
+        ? req.body.password
+        : '';
+    const participantPassword =
+      typeof req.body?.participantPassword === 'string'
+        ? req.body.participantPassword
+        : adminPassword;
+
+    if (needAdmin && adminPassword.length < 8) {
+      res.status(400).json({ error: 'Kata sandi Admin & Panitia minimal 8 karakter.' });
       return;
     }
-    if (password !== confirm) {
-      res.status(400).json({ error: 'Konfirmasi kata sandi tidak cocok.' });
+    if (needParticipant && participantPassword.length < 8) {
+      res.status(400).json({ error: 'Kata sandi Peserta uji coba minimal 8 karakter.' });
       return;
     }
+
     const db = getStore();
-    db.committee_passcode_hash = hashPassword(password);
+    if (needAdmin) {
+      db.committee_passcode_hash = hashPassword(adminPassword);
+    }
+    if (needParticipant) {
+      const hashedPart = hashPassword(participantPassword);
+      for (const acc of DEMO_PARTICIPANT_ACCOUNTS) {
+        const user = db.users.find(
+          (u) => u.email.toLowerCase() === acc.email.toLowerCase()
+        );
+        if (user && !user.password_hash) {
+          user.password_hash = hashedPart;
+        }
+      }
+    }
     persistStore();
     res.status(201).json({
       ok: true,
-      message: 'Sandi panitia berhasil diaktifkan untuk seluruh akun kepanitiaan.',
+      message: 'Sandi uji coba untuk Admin & Peserta berhasil diaktifkan.',
     });
   });
 
@@ -265,7 +334,7 @@ async function startServer() {
     const isCommittee = user.role !== 'PESERTA';
     const valid = isCommittee
       ? verifyCommitteePassword(password)
-      : verifyPassword(password, user.password_hash);
+      : verifyParticipantPassword(user.email, password, user.password_hash);
 
     if (!valid) {
       res.status(401).json({ error: 'Email atau kata sandi tidak sesuai.' });

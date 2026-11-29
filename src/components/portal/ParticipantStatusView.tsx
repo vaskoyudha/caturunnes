@@ -7,7 +7,7 @@ import {
 } from '../../types/simpel';
 import { readFileAsDataUrl, simpelApi } from '../../lib/api';
 import { formatRupiah } from '../../data/tournamentData';
-import { StylizedQrMatrix } from '../ChessIllustrations';
+import { ChessMascotKnight, StylizedQrMatrix } from '../ChessIllustrations';
 import { PrivateFilePreviewModal } from './PrivateFilePreviewModal';
 
 interface ParticipantStatusViewProps {
@@ -136,20 +136,29 @@ export function ParticipantStatusView({
 
   if (!activeReg) {
     return (
-      <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-8 text-center shadow-[5px_5px_0_#161616]">
-        <h2 className="font-poster text-xl text-[#161616]">
-          Belum Ada Pendaftaran Lomba
-        </h2>
-        <p className="mt-1.5 text-sm text-[#161616]/75">
-          Akun Anda belum terdaftar pada kategori mana pun. Pilih kategori dan kirim formulir untuk memantau status verifikasi secara langsung.
-        </p>
-        <button
-          type="button"
-          onClick={onGoToRegister}
-          className="poster-btn mt-5 rounded-xl border-[2.5px] border-[#161616] bg-[#41CC2B] px-5 py-2.5 text-sm font-extrabold text-[#161616] shadow-[4px_4px_0_#161616] cursor-pointer"
-        >
-          Daftar Lomba Sekarang
-        </button>
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        <div className="poster-sunburst px-6 py-8 text-center text-white flex flex-col items-center">
+          <ChessMascotKnight className="h-24 w-24 mb-3 drop-shadow-[4px_4px_0_#161616]" />
+          <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFD426]">
+            KEJUARAAN CATUR UNNES 2026
+          </p>
+          <h2 className="mt-1 font-poster poster-title-shadow text-2xl sm:text-3xl text-white">
+            Belum Ada Pendaftaran Lomba
+          </h2>
+          <p className="mt-2 max-w-lg text-xs sm:text-sm font-medium text-white/90">
+            Akun Anda belum terdaftar pada kategori mana pun. Pilih kategori dan kirim formulir untuk memantau status verifikasi serta mengunduh E-Ticket resmi.
+          </p>
+        </div>
+        <div className="poster-chess-stripe h-3 w-full border-y-[2.5px] border-[#161616]" />
+        <div className="p-6 text-center bg-[#F4EFE0]">
+          <button
+            type="button"
+            onClick={onGoToRegister}
+            className="btn-3d btn-3d-lime rounded-xl px-6 py-3 text-sm font-extrabold text-[#161616] cursor-pointer"
+          >
+            Daftar Lomba Sekarang →
+          </button>
+        </div>
       </div>
     );
   }
@@ -157,10 +166,10 @@ export function ParticipantStatusView({
   const payStatus = activeReg.payment?.payment_status ?? 'PENDING';
   const bannerStyle =
     activeReg.status_akhir === 'Terverifikasi'
-      ? 'bg-[#41CC2B] text-[#161616]'
+      ? 'poster-lime-halftone text-[#161616]'
       : activeReg.status_akhir === 'Perlu Perbaikan'
-      ? 'bg-[#E45858] text-white'
-      : 'bg-[#FFD426] text-[#161616]';
+      ? 'poster-coral-halftone text-white'
+      : 'poster-gold-halftone text-[#161616]';
 
   const bannerExplanation =
     activeReg.status_akhir === 'Terverifikasi'
@@ -173,8 +182,8 @@ export function ParticipantStatusView({
     <div className="space-y-5">
       {/* Switcher if participant registered in multiple categories */}
       {registrations.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-extrabold text-[#161616]/75">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border-[3px] border-[#161616] bg-[#EAE2CC] px-4 py-3 shadow-[4px_4px_0_#161616]">
+          <span className="text-xs font-extrabold text-[#161616]">
             Pendaftaran Anda:
           </span>
           {registrations.map((reg) => (
@@ -185,9 +194,9 @@ export function ParticipantStatusView({
                 setSelectedId(reg.registration_id);
                 setReviseTarget(null);
               }}
-              className={`rounded-lg border-2 border-[#161616] px-3 py-1.5 text-xs font-extrabold cursor-pointer ${
+              className={`rounded-xl border-2 border-[#161616] px-3.5 py-1.5 text-xs font-extrabold cursor-pointer transition-transform ${
                 reg.registration_id === activeReg.registration_id
-                  ? 'bg-[#1560DB] text-white shadow-[2px_2px_0_#161616]'
+                  ? 'poster-gold-halftone text-[#161616] shadow-[3px_3px_0_#161616] -translate-y-0.5'
                   : 'bg-white text-[#161616]'
               }`}
             >
@@ -200,181 +209,193 @@ export function ParticipantStatusView({
       {/* Printable Status & E-Ticket Container (WF-03) */}
       <div
         id="printable-eticket"
-        className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#161616] space-y-5"
+        className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]"
       >
-        {/* Top Summary Row */}
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="font-poster text-xl sm:text-2xl text-[#161616]">
-              Status Pendaftaran
-            </h1>
-            <p className="mt-1 text-xs sm:text-sm font-semibold text-[#161616]/80">
-              {activeReg.participant_name} ·{' '}
-              <span className="font-mono font-extrabold text-[#1560DB]">
-                {activeReg.registration_code}
-              </span>{' '}
-              · {activeReg.category_name} · dikirim {formatDateTime(activeReg.registered_at)}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2 print:hidden">
-            <button
-              type="button"
-              onClick={() => onRefresh()}
-              className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#161616] bg-[#F4EFE0] px-3 py-2 text-xs font-extrabold text-[#161616] hover:bg-[#FFD426] cursor-pointer"
-            >
-              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Segarkan</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="poster-btn inline-flex items-center gap-1.5 rounded-lg border-2 border-[#161616] bg-[#1560DB] px-3.5 py-2 text-xs font-extrabold text-white shadow-[3px_3px_0_#161616] cursor-pointer"
-            >
-              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Unduh / Cetak Bukti</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Computed Final Status Banner (UC-12) */}
-        <div
-          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border-[2.5px] border-[#161616] p-4 ${bannerStyle}`}
-        >
-          <div className="space-y-1">
-            <p className="font-mono text-[11px] font-extrabold opacity-85">
-              STATUS AKHIR (DIHITUNG OTOMATIS SISTEM)
-            </p>
-            <p className="font-poster text-xl">{activeReg.status_akhir}</p>
-            <p className="text-xs sm:text-sm font-medium opacity-95">
-              {bannerExplanation}
-            </p>
-          </div>
-          <div className="hidden sm:block w-20 h-20 shrink-0 rounded-lg border-2 border-[#161616] bg-white p-1">
-            <StylizedQrMatrix variant="register" className="w-full h-full" />
-          </div>
-        </div>
-
-        {/* Two Separate Status Cards: Administrasi (Kestari) & Pembayaran (Bendahara) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Kartu Administrasi */}
-          <div className="rounded-xl border-2 border-[#161616] bg-[#F4EFE0]/50 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#161616]/15">
-              <h2 className="font-poster text-base text-[#161616]">Administrasi</h2>
-              <span
-                className={`font-mono text-xs font-extrabold ${
-                  activeReg.admin_status === 'APPROVED'
-                    ? 'text-[#16A34A]'
-                    : activeReg.admin_status === 'NEEDS_REVISION'
-                    ? 'text-[#DC2626]'
-                    : 'text-[#B45309]'
-                }`}
-              >
-                {statusToLongIndonesian(activeReg.admin_status)}
-              </span>
+        {/* Top Sunburst Ticket Header */}
+        <div className="poster-sunburst print:bg-none print:bg-white px-5 py-6 sm:px-7 text-white print:text-[#161616]">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFD426] print:text-[#161616]">
+                E-TICKET &amp; PEMANTAUAN VERIFIKASI RESMI
+              </p>
+              <h1 className="font-poster poster-title-shadow print:shadow-none text-2xl sm:text-3xl text-white print:text-[#161616]">
+                Status Pendaftaran
+              </h1>
+              <p className="text-xs sm:text-sm font-semibold text-white/90 print:text-[#161616]">
+                {activeReg.participant_name} ·{' '}
+                <span className="inline-block rounded-md border border-[#161616] bg-[#FFD426] px-2 py-0.5 font-mono text-xs font-extrabold text-[#161616]">
+                  {activeReg.registration_code}
+                </span>{' '}
+                · {activeReg.category_name} · dikirim {formatDateTime(activeReg.registered_at)}
+              </p>
             </div>
 
-            <dl className="space-y-1.5 text-xs">
-              <div className="flex justify-between gap-2">
-                <dt className="font-bold text-[#161616]/65">Diperiksa oleh</dt>
-                <dd className="font-bold text-[#161616]">
-                  {activeReg.admin_verified_by_name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="font-bold text-[#161616]/65">Waktu pemeriksaan</dt>
-                <dd className="font-mono tabular-nums font-bold text-[#161616]">
-                  {formatDateTime(activeReg.admin_verified_at)}
-                </dd>
-              </div>
-              <div className="pt-1">
-                <dt className="font-bold text-[#161616]/65">Catatan Kestari</dt>
-                <dd className="mt-0.5 rounded-lg border border-[#161616]/20 bg-white p-2.5 font-medium text-[#161616]">
-                  {activeReg.admin_note ?? 'Belum ada catatan pemeriksaan.'}
-                </dd>
-              </div>
-            </dl>
-
-            {activeReg.admin_status === 'NEEDS_REVISION' && (
+            <div className="flex items-center gap-2.5 print:hidden">
               <button
                 type="button"
-                onClick={() => openRevisionForm('admin', activeReg)}
-                className="poster-btn w-full rounded-lg border-2 border-[#161616] bg-[#FFD426] py-2 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616] cursor-pointer print:hidden"
+                onClick={() => onRefresh()}
+                className="btn-3d btn-3d-gold inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#161616] cursor-pointer whitespace-nowrap shrink-0"
               >
-                Perbaiki Data &amp; Dokumen Administrasi
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Segarkan</span>
               </button>
-            )}
-          </div>
-
-          {/* Kartu Pembayaran */}
-          <div className="rounded-xl border-2 border-[#161616] bg-[#F4EFE0]/50 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#161616]/15">
-              <h2 className="font-poster text-base text-[#161616]">Pembayaran</h2>
-              <span
-                className={`font-mono text-xs font-extrabold ${
-                  payStatus === 'APPROVED'
-                    ? 'text-[#16A34A]'
-                    : payStatus === 'NEEDS_REVISION'
-                    ? 'text-[#DC2626]'
-                    : 'text-[#B45309]'
-                }`}
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#161616] cursor-pointer whitespace-nowrap shrink-0"
               >
-                {statusToLongIndonesian(payStatus)}
-              </span>
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Unduh / Cetak Bukti</span>
+              </button>
             </div>
-
-            <dl className="space-y-1.5 text-xs">
-              <div className="flex justify-between gap-2">
-                <dt className="font-bold text-[#161616]/65">Nominal</dt>
-                <dd className="font-mono tabular-nums font-extrabold text-[#161616]">
-                  {formatRupiah(activeReg.payment?.amount ?? activeReg.category_fee)}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="font-bold text-[#161616]/65">Diverifikasi oleh</dt>
-                <dd className="font-bold text-[#161616]">
-                  {activeReg.payment?.verified_by_name ?? '—'}
-                </dd>
-              </div>
-              <div className="flex justify-between gap-2">
-                <dt className="font-bold text-[#161616]/65">Waktu verifikasi</dt>
-                <dd className="font-mono tabular-nums font-bold text-[#161616]">
-                  {formatDateTime(activeReg.payment?.verified_at ?? null)}
-                </dd>
-              </div>
-              <div className="pt-1">
-                <dt className="font-bold text-[#161616]/65">Catatan Bendahara</dt>
-                <dd className="mt-0.5 rounded-lg border border-[#161616]/20 bg-white p-2.5 font-medium text-[#161616]">
-                  {activeReg.payment?.payment_note ?? 'Belum ada catatan pemeriksaan.'}
-                </dd>
-              </div>
-            </dl>
-
-            {payStatus === 'NEEDS_REVISION' && (
-              <button
-                type="button"
-                onClick={() => openRevisionForm('payment', activeReg)}
-                className="poster-btn w-full rounded-lg border-2 border-[#161616] bg-[#FFD426] py-2 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616] cursor-pointer print:hidden"
-              >
-                Unggah Ulang Bukti Transfer
-              </button>
-            )}
           </div>
         </div>
 
-        {/* Uploaded Documents Table (WF-03) */}
-        <div className="space-y-2">
-          <h3 className="font-poster text-sm text-[#161616]">Dokumen Terunggah</h3>
-          <div className="overflow-x-auto rounded-xl border-2 border-[#161616]">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b-2 border-[#161616] bg-[#EAE2CC]">
-                <tr>
-                  <th className="px-3.5 py-2.5 font-extrabold">Jenis Dokumen</th>
-                  <th className="px-3.5 py-2.5 font-extrabold">Nama Berkas</th>
-                  <th className="px-3.5 py-2.5 font-extrabold">Diunggah</th>
-                  <th className="px-3.5 py-2.5 font-extrabold text-right print:hidden">Aksi</th>
-                </tr>
-              </thead>
+        <div className="poster-chess-stripe h-3 w-full border-y-[2.5px] border-[#161616] print:hidden" />
+
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Computed Final Status Banner (UC-12) */}
+          <div
+            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border-[3px] border-[#161616] p-5 shadow-[5px_5px_0_#161616] ${bannerStyle}`}
+          >
+            <div className="space-y-1">
+              <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider opacity-85">
+                STATUS AKHIR (DIHITUNG OTOMATIS SISTEM)
+              </p>
+              <p className="font-poster text-2xl">{activeReg.status_akhir}</p>
+              <p className="text-xs sm:text-sm font-semibold opacity-95">
+                {bannerExplanation}
+              </p>
+            </div>
+            <div className="hidden sm:block w-24 h-24 shrink-0 rounded-xl border-[2.5px] border-[#161616] bg-white p-1.5 shadow-[3px_3px_0_#161616]">
+              <StylizedQrMatrix variant="register" className="w-full h-full" />
+            </div>
+          </div>
+
+          {/* Two Separate Status Cards: Administrasi (Kestari) & Pembayaran (Bendahara) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {/* Kartu Administrasi */}
+            <div className="overflow-hidden rounded-2xl border-[3px] border-[#161616] bg-[#F4EFE0]/60 shadow-[5px_5px_0_#161616]">
+              <div className="poster-blueprint-blue border-b-[2.5px] border-[#161616] px-4 py-3 flex items-center justify-between gap-2 text-white">
+                <h2 className="font-poster text-base text-white">Administrasi · Kestari</h2>
+                <span
+                  className={`rounded-lg border-2 border-[#161616] px-2.5 py-0.5 font-mono text-[11px] font-extrabold ${
+                    activeReg.admin_status === 'APPROVED'
+                      ? 'bg-[#41CC2B] text-[#161616]'
+                      : activeReg.admin_status === 'NEEDS_REVISION'
+                      ? 'bg-[#E45858] text-white'
+                      : 'bg-[#FFD426] text-[#161616]'
+                  }`}
+                >
+                  {statusToLongIndonesian(activeReg.admin_status)}
+                </span>
+              </div>
+
+              <div className="p-4 space-y-3">
+                <dl className="space-y-1.5 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <dt className="font-bold text-[#161616]/65">Diperiksa oleh</dt>
+                    <dd className="font-extrabold text-[#161616]">
+                      {activeReg.admin_verified_by_name ?? '—'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="font-bold text-[#161616]/65">Waktu pemeriksaan</dt>
+                    <dd className="font-mono tabular-nums font-bold text-[#161616]">
+                      {formatDateTime(activeReg.admin_verified_at)}
+                    </dd>
+                  </div>
+                  <div className="pt-1">
+                    <dt className="font-bold text-[#161616]/65">Catatan Kestari</dt>
+                    <dd className="mt-1 rounded-xl border-2 border-[#161616]/20 bg-white p-3 font-semibold text-[#161616]">
+                      {activeReg.admin_note ?? 'Belum ada catatan pemeriksaan.'}
+                    </dd>
+                  </div>
+                </dl>
+
+                {activeReg.admin_status === 'NEEDS_REVISION' && (
+                  <button
+                    type="button"
+                    onClick={() => openRevisionForm('admin', activeReg)}
+                    className="btn-3d btn-3d-gold w-full rounded-xl py-2.5 text-xs font-extrabold text-[#161616] cursor-pointer print:hidden"
+                  >
+                    Perbaiki Data &amp; Dokumen Administrasi
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Kartu Pembayaran */}
+            <div className="overflow-hidden rounded-2xl border-[3px] border-[#161616] bg-[#F4EFE0]/60 shadow-[5px_5px_0_#161616]">
+              <div className="poster-coral-halftone border-b-[2.5px] border-[#161616] px-4 py-3 flex items-center justify-between gap-2 text-white">
+                <h2 className="font-poster text-base text-white">Pembayaran · Bendahara</h2>
+                <span
+                  className={`rounded-lg border-2 border-[#161616] px-2.5 py-0.5 font-mono text-[11px] font-extrabold ${
+                    payStatus === 'APPROVED'
+                      ? 'bg-[#41CC2B] text-[#161616]'
+                      : payStatus === 'NEEDS_REVISION'
+                      ? 'bg-[#161616] text-white'
+                      : 'bg-[#FFD426] text-[#161616]'
+                  }`}
+                >
+                  {statusToLongIndonesian(payStatus)}
+                </span>
+              </div>
+
+              <div className="p-4 space-y-3">
+                <dl className="space-y-1.5 text-xs">
+                  <div className="flex justify-between gap-2">
+                    <dt className="font-bold text-[#161616]/65">Nominal</dt>
+                    <dd className="font-mono tabular-nums font-extrabold text-[#1560DB]">
+                      {formatRupiah(activeReg.payment?.amount ?? activeReg.category_fee)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="font-bold text-[#161616]/65">Diverifikasi oleh</dt>
+                    <dd className="font-extrabold text-[#161616]">
+                      {activeReg.payment?.verified_by_name ?? '—'}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <dt className="font-bold text-[#161616]/65">Waktu verifikasi</dt>
+                    <dd className="font-mono tabular-nums font-bold text-[#161616]">
+                      {formatDateTime(activeReg.payment?.verified_at ?? null)}
+                    </dd>
+                  </div>
+                  <div className="pt-1">
+                    <dt className="font-bold text-[#161616]/65">Catatan Bendahara</dt>
+                    <dd className="mt-1 rounded-xl border-2 border-[#161616]/20 bg-white p-3 font-semibold text-[#161616]">
+                      {activeReg.payment?.payment_note ?? 'Belum ada catatan pemeriksaan.'}
+                    </dd>
+                  </div>
+                </dl>
+
+                {payStatus === 'NEEDS_REVISION' && (
+                  <button
+                    type="button"
+                    onClick={() => openRevisionForm('payment', activeReg)}
+                    className="btn-3d btn-3d-gold w-full rounded-xl py-2.5 text-xs font-extrabold text-[#161616] cursor-pointer print:hidden"
+                  >
+                    Unggah Ulang Bukti Transfer
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Uploaded Documents Table (WF-03) */}
+          <div className="space-y-2.5">
+            <h3 className="font-poster text-base text-[#161616]">Dokumen Terunggah</h3>
+            <div className="overflow-x-auto rounded-2xl border-[2.5px] border-[#161616] shadow-[4px_4px_0_#161616]">
+              <table className="w-full text-left text-xs">
+                <thead className="poster-gold-halftone border-b-[2.5px] border-[#161616]">
+                  <tr>
+                    <th className="px-3.5 py-3 font-extrabold">Jenis Dokumen</th>
+                    <th className="px-3.5 py-3 font-extrabold">Nama Berkas</th>
+                    <th className="px-3.5 py-3 font-extrabold">Diunggah</th>
+                    <th className="px-3.5 py-3 font-extrabold text-right print:hidden">Aksi</th>
+                  </tr>
+                </thead>
               <tbody className="divide-y divide-[#161616]/15 bg-white">
                 {activeReg.documents.map((doc) => (
                   <tr key={doc.document_id}>
@@ -435,13 +456,14 @@ export function ParticipantStatusView({
                 )}
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Inline Revision Form Panel (UC-09) */}
       {reviseTarget && (
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-[#FFD426] p-5 shadow-[5px_5px_0_#161616] print:hidden">
+        <div className="poster-gold-halftone rounded-3xl border-[3.5px] border-[#161616] p-5 sm:p-6 shadow-[7px_7px_0_#161616] print:hidden">
           <form onSubmit={handleSubmitRevision} className="space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-poster text-base text-[#161616]">
@@ -562,7 +584,7 @@ export function ParticipantStatusView({
               <button
                 type="submit"
                 disabled={revBusy}
-                className="poster-btn rounded-lg border-2 border-[#161616] bg-[#161616] px-4 py-2 text-xs font-extrabold text-white cursor-pointer disabled:opacity-50 shrink-0"
+                className="btn-3d btn-3d-blue rounded-xl px-5 py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-50 shrink-0"
               >
                 {revBusy ? 'Mengirim...' : 'Kirim Perbaikan'}
               </button>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { BarChart3, Download, TrendingUp } from 'lucide-react';
 import { DashboardResponse } from '../../types/simpel';
 import { simpelApi } from '../../lib/api';
 import { formatRupiah } from '../../data/tournamentData';
@@ -84,81 +84,102 @@ export function ChairmanDashboardView({ onNotify }: ChairmanDashboardViewProps) 
         },${padY + usableH}`
       : '';
 
+  const barColors = [
+    'bg-[#1560DB]',
+    'bg-[#E45858]',
+    'bg-[#41CC2B]',
+    'bg-[#FFD426]',
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Top Bar: Title + Period Filter + Export CSV (WF-05) */}
-      <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 shadow-[5px_5px_0_#161616] flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="font-poster text-xl sm:text-2xl text-[#161616]">
-            Dashboard Pendaftaran (MIS)
-          </h1>
-          <p className="text-xs sm:text-sm font-medium text-[#161616]/75">
-            {data.competition.competition_name} · Tampilan baca-saja Ketua Pelaksana · Dihitung langsung dari transaksi basis data
-          </p>
-        </div>
+      {/* Top Bar: Sunburst Championship Banner + Period Filter + Export CSV (WF-05) */}
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        <div className="poster-sunburst px-5 py-6 sm:px-7 text-white flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFD426]">
+              EXECUTIVE MONITORING · KETUA PELAKSANA
+            </p>
+            <h1 className="font-poster poster-title-shadow text-2xl sm:text-3xl text-white">
+              Dashboard Pendaftaran (MIS)
+            </h1>
+            <p className="text-xs sm:text-sm font-medium text-white/90">
+              {data.competition.competition_name} · Dihitung langsung dari transaksi basis data secara real-time
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Filter periode pendaftaran"
-            value={daysFilter}
-            onChange={(e) => setDaysFilter(Number(e.target.value))}
-            className="rounded-lg border-2 border-[#161616] bg-[#F4EFE0] px-3 py-2 text-xs font-extrabold text-[#161616]"
-          >
-            <option value={0}>Semua Periode</option>
-            <option value={7}>7 Hari Terakhir</option>
-            <option value={3}>3 Hari Terakhir</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <select
+              aria-label="Filter periode pendaftaran"
+              value={daysFilter}
+              onChange={(e) => setDaysFilter(Number(e.target.value))}
+              className="rounded-xl border-[2.5px] border-[#161616] bg-white px-3.5 py-2.5 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616]"
+            >
+              <option value={0}>Semua Periode</option>
+              <option value={7}>7 Hari Terakhir</option>
+              <option value={3}>3 Hari Terakhir</option>
+            </select>
 
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={handleExportCsv}
-            className="poster-btn inline-flex items-center gap-1.5 rounded-lg border-2 border-[#161616] bg-[#161616] px-4 py-2 text-xs font-extrabold text-white shadow-[3px_3px_0_#FFD426] whitespace-nowrap cursor-pointer disabled:opacity-50"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{exporting ? 'Mengekspor...' : 'Ekspor CSV'}</span>
-          </button>
+            <button
+              type="button"
+              disabled={exporting}
+              onClick={handleExportCsv}
+              className="btn-3d btn-3d-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold text-[#161616] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{exporting ? 'Mengekspor...' : 'Ekspor CSV'}</span>
+            </button>
+          </div>
         </div>
+        <div className="poster-chess-stripe h-3 w-full border-t-[2.5px] border-[#161616]" />
       </div>
 
       {/* 4 Core KPI Indicators (Tabel 4.2) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-4 shadow-[4px_4px_0_#161616]">
-          <p className="text-xs font-bold text-[#161616]/70">Total Pendaftar</p>
-          <p className="mt-1 font-mono tabular-nums text-3xl font-extrabold text-[#161616]">
+        <div className="trading-card-3d poster-blueprint-blue rounded-2xl border-[3.5px] border-[#161616] p-5 text-white shadow-[6px_6px_0_#161616]">
+          <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFD426]">
+            Total Pendaftar
+          </p>
+          <p className="mt-1.5 font-poster poster-title-shadow tabular-nums text-4xl text-white">
             {data.summary.total_pendaftar}
           </p>
-          <p className="mt-1 text-[11px] font-semibold text-[#161616]/65">
-            Sisa kuota total: {data.summary.sisa_kuota} / {data.summary.total_kuota}
+          <p className="mt-1.5 text-[11px] font-bold text-white/90">
+            Sisa kuota: {data.summary.sisa_kuota} / {data.summary.total_kuota}
           </p>
         </div>
 
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-[#41CC2B] p-4 shadow-[4px_4px_0_#161616]">
-          <p className="text-xs font-bold text-[#161616]">Terverifikasi</p>
-          <p className="mt-1 font-mono tabular-nums text-3xl font-extrabold text-[#161616]">
+        <div className="trading-card-3d poster-lime-halftone rounded-2xl border-[3.5px] border-[#161616] p-5 text-[#161616] shadow-[6px_6px_0_#161616]">
+          <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#161616]">
+            Terverifikasi
+          </p>
+          <p className="mt-1.5 font-poster tabular-nums text-4xl text-[#161616]">
             {data.summary.terverifikasi}
           </p>
-          <p className="mt-1 text-[11px] font-bold text-[#161616]/80">
+          <p className="mt-1.5 text-[11px] font-bold text-[#161616]/85">
             Administrasi + Pembayaran disetujui
           </p>
         </div>
 
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-[#FFD426] p-4 shadow-[4px_4px_0_#161616]">
-          <p className="text-xs font-bold text-[#161616]">Menunggu Verifikasi</p>
-          <p className="mt-1 font-mono tabular-nums text-3xl font-extrabold text-[#161616]">
+        <div className="trading-card-3d poster-gold-halftone rounded-2xl border-[3.5px] border-[#161616] p-5 text-[#161616] shadow-[6px_6px_0_#161616]">
+          <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#161616]">
+            Menunggu Verifikasi
+          </p>
+          <p className="mt-1.5 font-poster tabular-nums text-4xl text-[#161616]">
             {data.summary.menunggu_verifikasi}
           </p>
-          <p className="mt-1 text-[11px] font-bold text-[#161616]/80">
+          <p className="mt-1.5 text-[11px] font-bold text-[#161616]/85">
             Minimal satu komponen menunggu
           </p>
         </div>
 
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-[#E45858] p-4 text-white shadow-[4px_4px_0_#161616]">
-          <p className="text-xs font-bold text-red-100">Perlu Perbaikan</p>
-          <p className="mt-1 font-mono tabular-nums text-3xl font-extrabold text-white">
+        <div className="trading-card-3d poster-coral-halftone rounded-2xl border-[3.5px] border-[#161616] p-5 text-white shadow-[6px_6px_0_#161616]">
+          <p className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-[#FFE4E6]">
+            Perlu Perbaikan
+          </p>
+          <p className="mt-1.5 font-poster poster-title-shadow tabular-nums text-4xl text-white">
             {data.summary.perlu_perbaikan}
           </p>
-          <p className="mt-1 text-[11px] font-bold text-red-100">
+          <p className="mt-1.5 text-[11px] font-bold text-white/90">
             Administrasi / pembayaran ditandai revisi
           </p>
         </div>
@@ -167,31 +188,35 @@ export function ChairmanDashboardView({ onNotify }: ChairmanDashboardViewProps) 
       {/* Charts Row: Category Distribution & Daily Registration Trend (KF-17) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Horizontal Bar Chart */}
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 shadow-[5px_5px_0_#161616] space-y-4">
-          <div>
-            <h2 className="font-poster text-base text-[#161616]">
-              Distribusi Peserta per Kategori
-            </h2>
-            <p className="text-xs font-medium text-[#161616]/65">
-              Jumlah pendaftaran tersimpan per kategori (registrations.category_id)
-            </p>
+        <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[6px_6px_0_#161616]">
+          <div className="poster-gold-halftone border-b-[2.5px] border-[#161616] px-5 py-3.5 flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-poster text-base text-[#161616]">
+                Distribusi Peserta per Kategori
+              </h2>
+              <p className="text-[11px] font-bold text-[#161616]/75">
+                Jumlah pendaftaran tersimpan per kategori
+              </p>
+            </div>
+            <BarChart3 className="h-5 w-5 text-[#161616]" aria-hidden="true" />
           </div>
 
-          <div className="space-y-3.5">
-            {data.categories.map((cat) => {
+          <div className="p-5 space-y-4">
+            {data.categories.map((cat, idx) => {
               const pct = Math.round((cat.terdaftar / maxCategoryCount) * 100);
+              const fillClass = barColors[idx % barColors.length];
               return (
-                <div key={cat.category_id} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs font-bold">
+                <div key={cat.category_id} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-extrabold">
                     <span className="text-[#161616]">{cat.category_name}</span>
                     <span className="font-mono tabular-nums text-[#1560DB]">
-                      {cat.terdaftar} pendaftar ({cat.terverifikasi} terverifikasi)
+                      {cat.terdaftar} pendaftar · {cat.terverifikasi} sah
                     </span>
                   </div>
-                  <div className="h-5 w-full overflow-hidden rounded-lg border-2 border-[#161616] bg-[#F4EFE0]">
+                  <div className="h-6 w-full overflow-hidden rounded-xl border-2 border-[#161616] bg-[#F4EFE0] p-0.5">
                     <div
-                      className="h-full bg-[#1560DB] transition-all duration-300"
-                      style={{ width: `${Math.max(4, pct)}%` }}
+                      className={`h-full rounded-lg border border-[#161616]/30 transition-all duration-300 ${fillClass}`}
+                      style={{ width: `${Math.max(5, pct)}%` }}
                     />
                   </div>
                 </div>
@@ -201,20 +226,23 @@ export function ChairmanDashboardView({ onNotify }: ChairmanDashboardViewProps) 
         </div>
 
         {/* Daily Trend SVG Line Chart */}
-        <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 shadow-[5px_5px_0_#161616] space-y-4">
-          <div className="flex items-baseline justify-between gap-2">
+        <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[6px_6px_0_#161616]">
+          <div className="poster-blueprint-blue border-b-[2.5px] border-[#161616] px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-poster text-base text-[#161616]">
-                Perkembangan Pendaftaran Harian
+              <h2 className="font-poster text-base text-white flex items-center gap-1.5">
+                <TrendingUp className="h-4 w-4 text-[#FFD426]" aria-hidden="true" />
+                <span>Perkembangan Pendaftaran Harian</span>
               </h2>
-              <p className="text-xs font-medium text-[#161616]/65">
-                Jumlah pendaftaran dikelompokkan berdasarkan tanggal registered_at
+              <p className="text-[11px] font-medium text-white/85">
+                Pendaftaran dikelompokkan berdasarkan tanggal daftar
               </p>
             </div>
-            <span className="font-mono tabular-nums text-xs font-extrabold text-[#16A34A]">
-              Penerimaan: {formatRupiah(data.summary.total_penerimaan_terverifikasi)}
+            <span className="rounded-lg border-2 border-[#161616] bg-[#41CC2B] px-2.5 py-1 font-mono tabular-nums text-xs font-extrabold text-[#161616] shadow-[2px_2px_0_#161616]">
+              {formatRupiah(data.summary.total_penerimaan_terverifikasi)}
             </span>
           </div>
+
+          <div className="p-5">
 
           {plotted.length === 0 ? (
             <div className="flex h-40 items-center justify-center rounded-xl border-2 border-dashed border-[#161616]/30 text-xs font-bold text-[#161616]/60">
@@ -307,31 +335,32 @@ export function ChairmanDashboardView({ onNotify }: ChairmanDashboardViewProps) 
               </svg>
             </div>
           )}
+          </div>
         </div>
       </div>
 
       {/* Ringkasan per Kategori Table (Tabel 4.3) */}
-      <div className="overflow-hidden rounded-2xl border-[3px] border-[#161616] bg-white shadow-[5px_5px_0_#161616]">
-        <div className="border-b-2 border-[#161616] bg-[#EAE2CC] px-5 py-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-poster text-base text-[#161616]">
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        <div className="poster-blueprint-blue border-b-[3px] border-[#161616] px-5 py-3.5 text-white flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-poster text-lg text-white">
             Ringkasan per Kategori
           </h2>
-          <span className="text-xs font-bold text-[#161616]/70">
-            Status akhir tidak tumpang tindih (Terverifikasi + Menunggu + Perlu Perbaikan = Terdaftar)
+          <span className="text-xs font-bold text-[#FFD426]">
+            Terverifikasi + Menunggu + Perlu Perbaikan = Terdaftar
           </span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm">
-            <thead className="border-b-2 border-[#161616] bg-[#F4EFE0]">
+            <thead className="poster-gold-halftone border-b-[2.5px] border-[#161616]">
               <tr>
-                <th className="px-4 py-2.5 font-extrabold">Kategori</th>
-                <th className="px-4 py-2.5 font-extrabold text-right">Kuota</th>
-                <th className="px-4 py-2.5 font-extrabold text-right">Terdaftar</th>
-                <th className="px-4 py-2.5 font-extrabold text-right">Terverifikasi</th>
-                <th className="px-4 py-2.5 font-extrabold text-right">Menunggu</th>
-                <th className="px-4 py-2.5 font-extrabold text-right">Perlu Perbaikan</th>
-                <th className="px-4 py-2.5 font-extrabold text-right">Sisa Kuota</th>
+                <th className="px-4 py-3 font-extrabold">Kategori</th>
+                <th className="px-4 py-3 font-extrabold text-right">Kuota</th>
+                <th className="px-4 py-3 font-extrabold text-right">Terdaftar</th>
+                <th className="px-4 py-3 font-extrabold text-right">Terverifikasi</th>
+                <th className="px-4 py-3 font-extrabold text-right">Menunggu</th>
+                <th className="px-4 py-3 font-extrabold text-right">Perlu Perbaikan</th>
+                <th className="px-4 py-3 font-extrabold text-right">Sisa Kuota</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#161616]/15 font-mono tabular-nums">
@@ -356,7 +385,7 @@ export function ChairmanDashboardView({ onNotify }: ChairmanDashboardViewProps) 
                   </td>
                 </tr>
               ))}
-              <tr className="border-t-2 border-[#161616] bg-[#FFD426]/45 font-extrabold">
+              <tr className="poster-gold-halftone border-t-[2.5px] border-[#161616] font-extrabold">
                 <td className="px-4 py-3 font-sans text-[#161616]">Total</td>
                 <td className="px-4 py-3 text-right">{data.summary.total_kuota}</td>
                 <td className="px-4 py-3 text-right">{data.summary.total_pendaftar}</td>

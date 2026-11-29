@@ -163,6 +163,31 @@ export const COMMITTEE_ACCOUNTS: {
   },
 ];
 
+export const DEMO_PARTICIPANT_ACCOUNTS: {
+  user_id?: number;
+  full_name: string;
+  email: string;
+  phone_number: string;
+  role: UserRole;
+  label: string;
+}[] = [
+  {
+    user_id: 6,
+    full_name: 'Peserta Simulasi UNNES',
+    email: 'peserta@catur.unnes.ac.id',
+    phone_number: '0812-2700-1200',
+    role: 'PESERTA',
+    label: 'Peserta Baru (Coba Alur Daftar KTP & QRIS)',
+  },
+  {
+    full_name: 'Aditya Nugraha',
+    email: 'aditya.nugraha@simulasi.unnes.ac.id',
+    phone_number: '0813-2901-4401',
+    role: 'PESERTA',
+    label: 'Peserta Terverifikasi (Cek Status & E-Ticket)',
+  },
+];
+
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');
@@ -312,15 +337,26 @@ export function saveUploadedFile(
 function createSeedState(): DatabaseState {
   ensurePrivateDirs();
 
-  const users: StoredUser[] = COMMITTEE_ACCOUNTS.map((acc) => ({
-    user_id: acc.user_id,
-    full_name: acc.full_name,
-    email: acc.email,
-    phone_number: acc.phone_number,
-    role: acc.role,
-    password_hash: '',
-    created_at: '2026-11-10T08:00:00+07:00',
-  }));
+  const users: StoredUser[] = [
+    ...COMMITTEE_ACCOUNTS.map((acc) => ({
+      user_id: acc.user_id,
+      full_name: acc.full_name,
+      email: acc.email,
+      phone_number: acc.phone_number,
+      role: acc.role,
+      password_hash: '',
+      created_at: '2026-11-10T08:00:00+07:00',
+    })),
+    {
+      user_id: 6,
+      full_name: 'Peserta Simulasi UNNES',
+      email: 'peserta@catur.unnes.ac.id',
+      phone_number: '0812-2700-1200',
+      role: 'PESERTA',
+      password_hash: '',
+      created_at: '2026-11-22T08:00:00+07:00',
+    },
+  ];
 
   const competitions: Competition[] = [
     {
@@ -801,6 +837,23 @@ function ensureStoreMigrations(state: DatabaseState): boolean {
       });
       dirty = true;
     }
+  }
+
+  // Ensure demo participant account exists
+  const demoPesertaExists = state.users.some(
+    (u) => u.email.toLowerCase() === 'peserta@catur.unnes.ac.id'
+  );
+  if (!demoPesertaExists) {
+    state.users.push({
+      user_id: 6,
+      full_name: 'Peserta Simulasi UNNES',
+      email: 'peserta@catur.unnes.ac.id',
+      phone_number: '0812-2700-1200',
+      role: 'PESERTA',
+      password_hash: '',
+      created_at: '2026-11-22T08:00:00+07:00',
+    });
+    dirty = true;
   }
 
   // Ensure mutable leaderboard rosters exist for all categories

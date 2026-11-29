@@ -17,7 +17,8 @@ a. Landing page turnamen: kategori, timeline, countdown, guidebook, dan leaderbo
 b. Registrasi bertahap (wizard) dengan unggah berkas persyaratan
 c. Portal peserta: status verifikasi, riwayat pembayaran, dan revisi berkas
 d. Portal panitia: verifikasi Kestari/Bendahara, dashboard Ketua Pelaksana, manajemen pemenang, dan ekspor CSV
-e. Sesi login berbasis Bearer token dengan masa berlaku 12 jam
+e. Akun peserta simulasi untuk mencoba alur pendaftaran tanpa data asli
+f. Sesi login berbasis Bearer token dengan masa berlaku 12 jam
 
 ## Menjalankan secara lokal
 
@@ -35,7 +36,9 @@ Server berjalan di <http://localhost:3000>. Gunakan `localhost`, bukan `127.0.0.
 
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
-| `COMMITTEE_PASSCODE` | Tidak | Passcode akun panitia bawaan. Bila kosong, akun panitia dibuat lewat formulir setup satu kali di aplikasi. Minimal 8 karakter. |
+| `COMMITTEE_PASSCODE` | Tidak | Passcode akun panitia bawaan (Admin, Kestari, Bendahara, Ketua, Tim). Bila kosong, akun panitia dibuat lewat formulir setup satu kali di aplikasi. Minimal 8 karakter. |
+| `DEMO_PARTICIPANT_PASSCODE` | Tidak | Passcode akun peserta simulasi (`peserta@catur.unnes.ac.id`). Bila kosong, aktifkan lewat formulir setup satu kali di aplikasi. Minimal 8 karakter. |
+| `PORT` | Tidak | Port HTTP server. Default `3000`. |
 | `GEMINI_API_KEY` | Tidak | Hanya dipakai bila fitur AI Studio diaktifkan. |
 | `APP_URL` | Tidak | URL publik aplikasi untuk tautan mandiri. |
 
@@ -47,7 +50,7 @@ Jangan pernah melakukan commit pada berkas `.env`, `.env.local`, maupun isi `.si
 | --- | --- |
 | `npm run dev` | Menjalankan server Express + Vite (mode pengembangan) |
 | `npm run build` | Membangun bundel produksi ke `dist/` |
-| `npm start` | Menjalankan server produksi |
+| `npm start` | Menjalankan server produksi dari `dist/` |
 | `npm run lint` | Pemeriksaan tipe TypeScript (`tsc --noEmit`) |
 
 ## Struktur

@@ -132,7 +132,9 @@ export interface DashboardResponse {
 
 export interface AuthSetupStatus {
   needsCommitteeSetup: boolean;
+  needsDemoParticipantSetup: boolean;
   committeeEmails: { role: UserRole; label: string; email: string }[];
+  demoParticipantEmails: { role: UserRole; label: string; email: string }[];
 }
 
 export type RoundOutcome = 'W' | 'D' | 'L';

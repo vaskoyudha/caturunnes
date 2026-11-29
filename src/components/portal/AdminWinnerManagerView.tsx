@@ -59,6 +59,8 @@ function outcomeShortLabel(r: RoundOutcome): string {
   return 'K';
 }
 
+const CATEGORY_PIECE_GLYPHS = ['♔', '♕', '♖', '♘'];
+
 export function AdminWinnerManagerView({
   categories,
   onNotify,
@@ -376,100 +378,114 @@ export function AdminWinnerManagerView({
 
   const top3Preview = sortedPreview.slice(0, 3);
 
+  const podiumOrder = [
+    top3Preview[1] ? { rank: 2 as const, item: top3Preview[1] } : null,
+    top3Preview[0] ? { rank: 1 as const, item: top3Preview[0] } : null,
+    top3Preview[2] ? { rank: 3 as const, item: top3Preview[2] } : null,
+  ].filter(Boolean) as Array<{ rank: 1 | 2 | 3; item: (typeof top3Preview)[number] }>;
+
   return (
     <div className="space-y-6">
       {/* Header + Category Selector */}
-      <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 shadow-[5px_5px_0_#161616] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1560DB]">
-              <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Manajemen Pemenang &amp; Klasemen Resmi</span>
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        <div className="poster-sunburst px-5 py-6 sm:px-7 sm:py-6 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-extrabold uppercase tracking-wider text-[#FFD426]">
+                <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>MANAJEMEN PEMENANG &amp; KLASEMEN RESMI · SWISS 7 BABAK</span>
+              </div>
+              <h1 className="font-poster poster-title-shadow text-2xl sm:text-3xl text-white leading-tight">
+                Kelola Juara &amp; Klasemen Sistem Swiss
+              </h1>
+              <p className="text-xs sm:text-sm font-medium text-white/90">
+                Pilih cepat Juara 1, 2, 3 dari peserta terverifikasi atau ubah poin 7 babak, Buchholz (BH), dan Sonneborn-Berger (SB). Perubahan langsung tayang di Leaderboard publik.
+              </p>
             </div>
-            <h1 className="font-poster text-xl sm:text-2xl text-[#161616]">
-              Kelola Juara &amp; Klasemen Sistem Swiss
-            </h1>
-            <p className="text-xs sm:text-sm font-medium text-[#161616]/75">
-              Pilih cepat Juara 1, 2, 3 dari peserta terverifikasi atau ubah poin 7 babak, Buchholz (BH), dan Sonneborn-Berger (SB). Perubahan langsung tayang di Leaderboard publik.
-            </p>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {!confirmReset ? (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {!confirmReset ? (
+                <button
+                  type="button"
+                  disabled={resetting || loading}
+                  onClick={() => setConfirmReset(true)}
+                  className="btn-3d inline-flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0] px-3.5 py-2.5 text-xs font-extrabold text-[#161616] cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Reset Awal</span>
+                </button>
+              ) : (
+                <div className="flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] bg-[#FEE2E2] px-3 py-2 shadow-[3px_3px_0_#161616]">
+                  <span className="text-[11px] font-extrabold text-[#991B1B]">
+                    Reset {activeCategoryName}?
+                  </span>
+                  <button
+                    type="button"
+                    disabled={resetting}
+                    onClick={handleResetCategory}
+                    className="rounded-lg border-2 border-[#161616] bg-[#E45858] px-2.5 py-0.5 text-[11px] font-extrabold text-white cursor-pointer"
+                  >
+                    {resetting ? '...' : 'Ya'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmReset(false)}
+                    className="rounded-lg border-2 border-[#161616] bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#161616] cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                </div>
+              )}
+
               <button
                 type="button"
-                disabled={resetting || loading}
-                onClick={() => setConfirmReset(true)}
-                className="poster-btn inline-flex items-center gap-1.5 rounded-xl border-2 border-[#161616] bg-[#F4EFE0] px-3.5 py-2 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616] cursor-pointer disabled:opacity-50"
+                disabled={saving || loading}
+                onClick={handleSavePublish}
+                className="btn-3d btn-3d-lime inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-extrabold text-[#161616] cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset Awal</span>
-              </button>
-            ) : (
-              <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#161616] bg-[#FEE2E2] px-2.5 py-1.5">
-                <span className="text-[11px] font-extrabold text-[#991B1B]">
-                  Reset {activeCategoryName}?
+                <Save className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {saving
+                    ? 'Menyimpan...'
+                    : dirty
+                    ? 'Simpan & Publikasikan Klasemen*'
+                    : 'Simpan & Publikasikan Klasemen'}
                 </span>
-                <button
-                  type="button"
-                  disabled={resetting}
-                  onClick={handleResetCategory}
-                  className="rounded-lg border border-[#161616] bg-[#E45858] px-2 py-0.5 text-[11px] font-extrabold text-white cursor-pointer"
-                >
-                  {resetting ? '...' : 'Ya'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmReset(false)}
-                  className="rounded-lg border border-[#161616] bg-white px-2 py-0.5 text-[11px] font-extrabold text-[#161616] cursor-pointer"
-                >
-                  Batal
-                </button>
-              </div>
-            )}
-
-            <button
-              type="button"
-              disabled={saving || loading}
-              onClick={handleSavePublish}
-              className="poster-btn inline-flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] bg-[#41CC2B] px-4 py-2 text-xs sm:text-sm font-extrabold text-[#161616] shadow-[3px_3px_0_#161616] cursor-pointer disabled:opacity-50"
-            >
-              <Save className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {saving
-                  ? 'Menyimpan...'
-                  : dirty
-                  ? 'Simpan & Publikasikan Klasemen*'
-                  : 'Simpan & Publikasikan Klasemen'}
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
         </div>
 
+        <div className="poster-chess-stripe h-3 w-full border-y-[2.5px] border-[#161616]" />
+
         {/* Category Switcher Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[#161616]/10">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F4EFE0] px-5 py-3.5">
           <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => {
+            {categories.map((cat, idx) => {
               const active = cat.category_id === selectedCategoryId;
+              const piece = CATEGORY_PIECE_GLYPHS[idx % CATEGORY_PIECE_GLYPHS.length];
               return (
                 <button
                   key={cat.category_id}
                   type="button"
                   onClick={() => handleCategorySwitch(cat.category_id)}
-                  className={`poster-btn rounded-xl border-2 border-[#161616] px-4 py-2 text-xs font-extrabold cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border-[2.5px] border-[#161616] px-4 py-2 text-xs font-extrabold transition-transform cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[#FFD426] text-[#161616] shadow-[3px_3px_0_#161616]'
-                      : 'bg-[#F4EFE0] text-[#161616]/80 hover:bg-white'
+                      ? 'poster-gold-halftone text-[#161616] shadow-[3px_3px_0_#161616] -translate-y-0.5'
+                      : 'bg-white text-[#161616]/85 hover:bg-[#FFF9E6]'
                   }`}
                 >
-                  {cat.category_name}
+                  <span className="text-sm leading-none" aria-hidden="true">
+                    {piece}
+                  </span>
+                  <span>{cat.category_name}</span>
                 </button>
               );
             })}
           </div>
 
           {leaderboard && (
-            <span className="font-mono text-[11px] font-bold text-[#1560DB]">
+            <span className="font-mono text-[11px] font-extrabold text-[#1560DB]">
               {leaderboard.last_updated_label}
             </span>
           )}
@@ -479,218 +495,251 @@ export function AdminWinnerManagerView({
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border-2 border-[#161616] bg-[#FEE2E2] px-4 py-3 text-xs font-extrabold text-[#991B1B]"
+          className="rounded-xl border-[2.5px] border-[#161616] bg-[#FEE2E2] px-4 py-3 text-xs font-extrabold text-[#991B1B] shadow-[4px_4px_0_#161616]"
         >
           {formError}
         </div>
       )}
 
-      {/* QUICK PODIUM PICKER (JUARA 1, 2, 3) + LIVE PODIUM PREVIEW */}
+      {/* QUICK PODIUM PICKER (JUARA 1, 2, 3) + LIVE 3D PODIUM STAGE PREVIEW */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left: Quick Dropdowns */}
-        <div className="lg:col-span-7 rounded-2xl border-[3px] border-[#161616] bg-[#EAE2CC] p-5 shadow-[5px_5px_0_#161616] space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="lg:col-span-6 overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-[#EAE2CC] shadow-[6px_6px_0_#161616] flex flex-col">
+          <div className="poster-blueprint-blue border-b-[3px] border-[#161616] px-5 py-4 text-white flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-poster text-lg text-[#161616]">
-                Penetapan Cepat Juara Podium — {activeCategoryName}
-              </h2>
-              <p className="text-xs font-medium text-[#161616]/75">
-                Pilih langsung Juara 1, 2, dan 3 dari pemain klasemen atau peserta terverifikasi baru.
+              <p className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#FFD426]">
+                PENETAPAN CEPAT JUARA PODIUM
               </p>
+              <h2 className="font-poster text-lg text-white">
+                Podium Resmi — {activeCategoryName}
+              </h2>
             </div>
             <button
               type="button"
               onClick={handleClearManualPodium}
-              className="text-[11px] font-extrabold text-[#1560DB] underline underline-offset-2 cursor-pointer"
+              className="rounded-lg border-2 border-[#161616] bg-[#FFD426] px-3 py-1.5 text-[11px] font-extrabold text-[#161616] shadow-[2px_2px_0_#161616] cursor-pointer whitespace-nowrap"
             >
               Urut Poin Murni
             </button>
           </div>
 
-          <div className="space-y-3">
+          <div className="p-5 space-y-3.5 flex-1">
             {/* Juara 1 */}
-            <div className="rounded-xl border-2 border-[#161616] bg-white p-3">
-              <label
-                htmlFor="pick-juara-1"
-                className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616] mb-1.5"
-              >
-                <Crown className="h-4 w-4 text-[#D97706]" aria-hidden="true" />
-                <span>Juara 1 (Medali Emas)</span>
-              </label>
-              <select
-                id="pick-juara-1"
-                value={podiumFirst}
-                onChange={(e) => handlePodiumSelect(1, e.target.value)}
-                className="w-full rounded-lg border-2 border-[#161616] bg-[#FFD426]/25 px-3 py-2 text-xs font-bold text-[#161616]"
-              >
-                <option value="">— Otomatis dari Poin Tertinggi —</option>
-                {quickPickOptions.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+            <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#161616] bg-white shadow-[3px_3px_0_#161616]">
+              <div className="poster-gold-halftone border-b-2 border-[#161616] px-3.5 py-2 flex items-center justify-between">
+                <label
+                  htmlFor="pick-juara-1"
+                  className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616]"
+                >
+                  <Crown className="h-4 w-4 text-[#161616]" aria-hidden="true" />
+                  <span>Juara 1 · Medali Emas</span>
+                </label>
+                <span className="font-mono text-[10px] font-extrabold text-[#161616]">RANK #1</span>
+              </div>
+              <div className="p-3">
+                <select
+                  id="pick-juara-1"
+                  value={podiumFirst}
+                  onChange={(e) => handlePodiumSelect(1, e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#161616] bg-[#FFFBEB] px-3 py-2.5 text-xs font-bold text-[#161616]"
+                >
+                  <option value="">— Otomatis dari Poin Tertinggi —</option>
+                  {quickPickOptions.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Juara 2 */}
-            <div className="rounded-xl border-2 border-[#161616] bg-white p-3">
-              <label
-                htmlFor="pick-juara-2"
-                className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616] mb-1.5"
-              >
-                <Medal className="h-4 w-4 text-[#475569]" aria-hidden="true" />
-                <span>Juara 2 (Medali Perak)</span>
-              </label>
-              <select
-                id="pick-juara-2"
-                value={podiumSecond}
-                onChange={(e) => handlePodiumSelect(2, e.target.value)}
-                className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/70 px-3 py-2 text-xs font-bold text-[#161616]"
-              >
-                <option value="">— Otomatis dari Peringkat #2 —</option>
-                {quickPickOptions.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+            <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#161616] bg-white shadow-[3px_3px_0_#161616]">
+              <div className="poster-silver-bevel border-b-2 border-[#161616] px-3.5 py-2 flex items-center justify-between">
+                <label
+                  htmlFor="pick-juara-2"
+                  className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616]"
+                >
+                  <Medal className="h-4 w-4 text-[#334155]" aria-hidden="true" />
+                  <span>Juara 2 · Medali Perak</span>
+                </label>
+                <span className="font-mono text-[10px] font-extrabold text-[#334155]">RANK #2</span>
+              </div>
+              <div className="p-3">
+                <select
+                  id="pick-juara-2"
+                  value={podiumSecond}
+                  onChange={(e) => handlePodiumSelect(2, e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#161616] bg-[#F8FAFC] px-3 py-2.5 text-xs font-bold text-[#161616]"
+                >
+                  <option value="">— Otomatis dari Peringkat #2 —</option>
+                  {quickPickOptions.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {/* Juara 3 */}
-            <div className="rounded-xl border-2 border-[#161616] bg-white p-3">
-              <label
-                htmlFor="pick-juara-3"
-                className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616] mb-1.5"
-              >
-                <Award className="h-4 w-4 text-[#C2410C]" aria-hidden="true" />
-                <span>Juara 3 (Medali Perunggu)</span>
-              </label>
-              <select
-                id="pick-juara-3"
-                value={podiumThird}
-                onChange={(e) => handlePodiumSelect(3, e.target.value)}
-                className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/70 px-3 py-2 text-xs font-bold text-[#161616]"
-              >
-                <option value="">— Otomatis dari Peringkat #3 —</option>
-                {quickPickOptions.map((opt) => (
-                  <option key={opt.code} value={opt.code}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+            <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#161616] bg-white shadow-[3px_3px_0_#161616]">
+              <div className="poster-bronze-halftone border-b-2 border-[#161616] px-3.5 py-2 flex items-center justify-between text-white">
+                <label
+                  htmlFor="pick-juara-3"
+                  className="flex items-center gap-1.5 text-xs font-extrabold text-white"
+                >
+                  <Award className="h-4 w-4 text-[#FFD426]" aria-hidden="true" />
+                  <span>Juara 3 · Medali Perunggu</span>
+                </label>
+                <span className="font-mono text-[10px] font-extrabold text-[#FFF7ED]">RANK #3</span>
+              </div>
+              <div className="p-3">
+                <select
+                  id="pick-juara-3"
+                  value={podiumThird}
+                  onChange={(e) => handlePodiumSelect(3, e.target.value)}
+                  className="w-full rounded-xl border-2 border-[#161616] bg-[#FFF7ED] px-3 py-2.5 text-xs font-bold text-[#161616]"
+                >
+                  <option value="">— Otomatis dari Peringkat #3 —</option>
+                  {quickPickOptions.map((opt) => (
+                    <option key={opt.code} value={opt.code}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Right: Live Podium Preview + Enroll Verified Participant */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-          <div className="rounded-2xl border-[3px] border-[#161616] bg-[#1560DB] p-5 text-white shadow-[5px_5px_0_#161616] space-y-3.5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-poster text-base text-white">
-                Pratinjau Podium Publik
-              </h3>
-              <span className="font-mono text-[11px] font-bold text-[#FFD426]">
-                {activeCategoryName}
-              </span>
-            </div>
+        {/* Right: Live 3-Column Championship Podium Stage Preview + Enroll Verified Participant */}
+        <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+          <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[6px_6px_0_#161616]">
+            <div className="poster-sunburst p-5 text-white space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#FFD426]">
+                    PRATINJAU LANGSUNG LEADERBOARD PUBLIK
+                  </p>
+                  <h3 className="font-poster poster-title-shadow text-xl text-white">
+                    Podium Juara {activeCategoryName}
+                  </h3>
+                </div>
+                <span className="rounded-lg border-2 border-[#161616] bg-[#FFD426] px-2.5 py-1 font-mono text-[11px] font-extrabold text-[#161616] shadow-[2px_2px_0_#161616]">
+                  TOP 3
+                </span>
+              </div>
 
-            <div className="space-y-2.5">
-              {top3Preview.map((item, idx) => {
-                const rank = idx + 1;
-                const badgeBg =
-                  rank === 1
-                    ? 'bg-[#FFD426] text-[#161616]'
-                    : rank === 2
-                    ? 'bg-[#E2E8F0] text-[#161616]'
-                    : 'bg-[#FDBA74] text-[#161616]';
-                return (
-                  <div
-                    key={item.player.registration_code}
-                    className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#161616] bg-white px-3.5 py-2.5 text-[#161616] shadow-[3px_3px_0_#161616]"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-[#161616] font-mono text-xs font-extrabold ${badgeBg}`}
-                      >
-                        #{rank}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-xs font-extrabold truncate">
+              {/* 3-Column Championship Podium Stage */}
+              <div className="grid grid-cols-3 gap-2.5 items-end pt-2">
+                {podiumOrder.map(({ rank, item }) => {
+                  const stageStyle =
+                    rank === 1
+                      ? 'poster-gold-halftone min-h-[178px] text-[#161616]'
+                      : rank === 2
+                      ? 'poster-silver-bevel min-h-[148px] text-[#161616]'
+                      : 'poster-bronze-halftone min-h-[132px] text-white';
+                  const numeralStyle =
+                    rank === 1
+                      ? 'podium-numeral-gold'
+                      : rank === 2
+                      ? 'podium-numeral-silver'
+                      : 'podium-numeral-bronze';
+                  return (
+                    <div
+                      key={item.player.registration_code}
+                      className={`trading-card-3d rounded-2xl border-[3px] border-[#161616] p-3 shadow-[4px_4px_0_#161616] flex flex-col justify-between text-center ${stageStyle}`}
+                    >
+                      <div className="flex flex-col items-center">
+                        <span
+                          className={`podium-numeral-3d font-poster text-3xl leading-none ${numeralStyle}`}
+                        >
+                          {rank}
+                        </span>
+                        <p className="mt-2 text-xs font-extrabold leading-tight line-clamp-2">
                           {item.player.participant_name}
                         </p>
-                        <p className="text-[10px] font-semibold text-[#161616]/65 truncate">
+                        <p
+                          className={`mt-0.5 text-[10px] font-semibold line-clamp-1 ${
+                            rank === 3 ? 'text-white/85' : 'text-[#161616]/75'
+                          }`}
+                        >
                           {item.player.institution}
                         </p>
                       </div>
+
+                      <div className="mt-2.5 rounded-xl border-2 border-[#161616] bg-white px-2 py-1 text-[#161616]">
+                        <p className="font-mono tabular-nums text-xs font-extrabold text-[#1560DB]">
+                          {item.stats.points.toFixed(1)} pt
+                        </p>
+                        <p className="font-mono tabular-nums text-[9px] font-bold text-[#161616]/65">
+                          BH {item.player.buchholz.toFixed(1)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="text-right shrink-0">
-                      <p className="font-mono tabular-nums text-sm font-extrabold text-[#1560DB]">
-                        {item.stats.points.toFixed(1)} pt
-                      </p>
-                      <p className="font-mono tabular-nums text-[10px] font-bold text-[#161616]/60">
-                        BH {item.player.buchholz.toFixed(1)}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
 
           {/* Add Verified Registrant into Standings */}
-          <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-4 shadow-[5px_5px_0_#161616] space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616]">
-              <UserPlus className="h-4 w-4 text-[#16A34A]" aria-hidden="true" />
+          <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[6px_6px_0_#161616]">
+            <div className="poster-lime-halftone border-b-[2.5px] border-[#161616] px-5 py-3 flex items-center gap-2 text-xs font-extrabold text-[#161616]">
+              <UserPlus className="h-4 w-4 text-[#161616]" aria-hidden="true" />
               <span>Masukkan Peserta Terverifikasi ke Klasemen</span>
             </div>
-            {unEnrolledVerified.length === 0 ? (
-              <p className="text-[11px] font-medium text-[#161616]/70">
-                Semua peserta berstatus <span className="font-bold text-[#16A34A]">Terverifikasi</span> pada kategori {activeCategoryName} sudah berada dalam tabel klasemen.
-              </p>
-            ) : (
-              <div className="flex flex-col sm:flex-row gap-2">
-                <select
-                  aria-label="Pilih peserta terverifikasi"
-                  value={enrollRegCode}
-                  onChange={(e) => setEnrollRegCode(e.target.value)}
-                  className="flex-1 rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/60 px-3 py-2 text-xs font-bold text-[#161616]"
-                >
-                  <option value="">Pilih peserta terverifikasi...</option>
-                  {unEnrolledVerified.map((r) => (
-                    <option key={r.registration_code} value={r.registration_code}>
-                      {r.participant_name} · {r.registration_code}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  disabled={!enrollRegCode}
-                  onClick={handleEnrollVerifiedParticipant}
-                  className="poster-btn rounded-lg border-2 border-[#161616] bg-[#FFD426] px-3.5 py-2 text-xs font-extrabold text-[#161616] shadow-[2px_2px_0_#161616] cursor-pointer disabled:opacity-40"
-                >
-                  + Tambahkan
-                </button>
-              </div>
-            )}
+            <div className="p-4">
+              {unEnrolledVerified.length === 0 ? (
+                <p className="text-xs font-semibold text-[#161616]/75">
+                  Semua peserta berstatus <span className="font-extrabold text-[#15803D]">Terverifikasi</span> pada kategori {activeCategoryName} sudah berada dalam tabel klasemen.
+                </p>
+              ) : (
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <select
+                    aria-label="Pilih peserta terverifikasi"
+                    value={enrollRegCode}
+                    onChange={(e) => setEnrollRegCode(e.target.value)}
+                    className="flex-1 rounded-xl border-2 border-[#161616] bg-[#F4EFE0]/70 px-3 py-2 text-xs font-bold text-[#161616]"
+                  >
+                    <option value="">Pilih peserta terverifikasi...</option>
+                    {unEnrolledVerified.map((r) => (
+                      <option key={r.registration_code} value={r.registration_code}>
+                        {r.participant_name} · {r.registration_code}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!enrollRegCode}
+                    onClick={handleEnrollVerifiedParticipant}
+                    className="btn-3d btn-3d-gold rounded-xl px-4 py-2 text-xs font-extrabold text-[#161616] cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0"
+                  >
+                    + Tambahkan
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* FULL SWISS STANDINGS & TIE-BREAK EDITOR TABLE */}
-      <div className="overflow-hidden rounded-2xl border-[3px] border-[#161616] bg-white shadow-[5px_5px_0_#161616]">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#161616] bg-[#EAE2CC] px-5 py-3.5">
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        <div className="poster-blueprint-blue flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#161616] px-5 py-4 text-white">
           <div>
-            <h2 className="font-poster text-base text-[#161616]">
+            <h2 className="font-poster text-lg text-white">
               Editor Lengkap Klasemen 7 Babak &amp; Tie-Break ({sortedPreview.length} Peserta)
             </h2>
-            <p className="text-[11px] font-semibold text-[#161616]/75">
-              Klik kotak babak <span className="font-mono font-extrabold text-[#15803D]">M</span> (Menang 1) →{' '}
-              <span className="font-mono font-extrabold text-[#B45309]">S</span> (Seri 0.5) →{' '}
-              <span className="font-mono font-extrabold text-[#DC2626]">K</span> (Kalah 0) untuk menghitung poin otomatis.
+            <p className="text-xs font-medium text-white/85">
+              Klik kotak babak <span className="font-mono font-extrabold text-[#86EFAC]">M</span> (Menang 1) →{' '}
+              <span className="font-mono font-extrabold text-[#FFD426]">S</span> (Seri 0.5) →{' '}
+              <span className="font-mono font-extrabold text-[#FCA5A5]">K</span> (Kalah 0) untuk menghitung poin otomatis.
             </p>
           </div>
           {dirty && (
-            <span className="inline-flex items-center gap-1 rounded-lg border-2 border-[#161616] bg-[#FFD426] px-2.5 py-1 text-[11px] font-extrabold text-[#161616]">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#161616] bg-[#FFD426] px-3 py-1.5 text-xs font-extrabold text-[#161616] shadow-[3px_3px_0_#161616]">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Perubahan belum dipublikasikan
             </span>
@@ -699,16 +748,16 @@ export function AdminWinnerManagerView({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b-2 border-[#161616] bg-[#F4EFE0]">
+            <thead className="poster-gold-halftone border-b-[2.5px] border-[#161616]">
               <tr>
-                <th className="px-3 py-2.5 font-extrabold text-center">Rank</th>
-                <th className="px-3 py-2.5 font-extrabold">Peserta &amp; Institusi</th>
-                <th className="px-3 py-2.5 font-extrabold text-center">7 Babak (Klik Ubah)</th>
-                <th className="px-3 py-2.5 font-extrabold text-center">Poin</th>
-                <th className="px-3 py-2.5 font-extrabold text-center">M-S-K</th>
-                <th className="px-3 py-2.5 font-extrabold text-center">Buchholz</th>
-                <th className="px-3 py-2.5 font-extrabold text-center">SB</th>
-                <th className="px-3 py-2.5 font-extrabold text-right">Hapus</th>
+                <th className="px-3 py-3 font-extrabold text-center">Rank</th>
+                <th className="px-3 py-3 font-extrabold">Peserta &amp; Institusi</th>
+                <th className="px-3 py-3 font-extrabold text-center">7 Babak (Klik Ubah)</th>
+                <th className="px-3 py-3 font-extrabold text-center">Poin</th>
+                <th className="px-3 py-3 font-extrabold text-center">M-S-K</th>
+                <th className="px-3 py-3 font-extrabold text-center">Buchholz</th>
+                <th className="px-3 py-3 font-extrabold text-center">SB</th>
+                <th className="px-3 py-3 font-extrabold text-right">Hapus</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#161616]/15">

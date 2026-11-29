@@ -22,6 +22,23 @@ export function getAuthToken(): string | null {
   return authToken;
 }
 
+// Ephemeral preview demo credentials live strictly in JS memory for the current SPA tab
+// so switching between Peserta and Admin after logout still autofills the matching password.
+export interface SessionPreviewCreds {
+  adminPassword: string;
+  participantPassword: string;
+}
+
+let sessionPreviewCreds: SessionPreviewCreds | null = null;
+
+export function setSessionPreviewCreds(creds: SessionPreviewCreds | null): void {
+  sessionPreviewCreds = creds;
+}
+
+export function getSessionPreviewCreds(): SessionPreviewCreds | null {
+  return sessionPreviewCreds;
+}
+
 async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   if (!headers.has('Content-Type') && options.body && typeof options.body === 'string') {
@@ -61,10 +78,13 @@ export const simpelApi = {
 
   getAuthSetupStatus: () => apiFetch<AuthSetupStatus>('/api/auth/setup-status'),
 
-  bootstrapCommittee: (password: string, confirmPassword: string) =>
+  bootstrapCommittee: (payload: {
+    adminPassword: string;
+    participantPassword: string;
+  }) =>
     apiFetch<{ ok: boolean; message: string }>('/api/auth/bootstrap-committee', {
       method: 'POST',
-      body: JSON.stringify({ password, confirmPassword }),
+      body: JSON.stringify(payload),
     }),
 
   registerAccount: (payload: {

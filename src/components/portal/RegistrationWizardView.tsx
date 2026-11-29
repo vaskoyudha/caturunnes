@@ -1,6 +1,7 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   CheckCircle2,
@@ -11,6 +12,7 @@ import {
   QrCode,
   ShieldCheck,
   Sparkles,
+  Trophy,
   Upload,
   X,
 } from 'lucide-react';
@@ -24,6 +26,7 @@ import {
 } from '../../types/simpel';
 import { readFileAsDataUrl, simpelApi } from '../../lib/api';
 import { formatRupiah } from '../../data/tournamentData';
+import { ChessClockProp, ChessMascotKnight } from '../ChessIllustrations';
 
 interface RegistrationWizardViewProps {
   user: PublicUser;
@@ -49,6 +52,36 @@ const DOC_TYPE_LABELS: Record<DocumentType, string> = {
   IDENTITAS: 'Keterangan Identitas Lainnya',
 };
 
+const CATEGORY_VISUALS: Record<
+  number,
+  { piece: string; badgeBg: string; accentText: string; tag: string }
+> = {
+  1: {
+    piece: '♔',
+    badgeBg: 'bg-[#1560DB] text-[#FFD426]',
+    accentText: 'text-[#1560DB]',
+    tag: 'Rapid 15+5 · 7 Babak Swiss',
+  },
+  2: {
+    piece: '♕',
+    badgeBg: 'bg-[#E84118] text-white',
+    accentText: 'text-[#E84118]',
+    tag: 'Rapid 15+5 · 7 Babak Swiss',
+  },
+  3: {
+    piece: '♖',
+    badgeBg: 'bg-[#41CC2B] text-[#161616]',
+    accentText: 'text-[#15803D]',
+    tag: 'Pelajar ≤ 16 Tahun',
+  },
+  4: {
+    piece: '♘',
+    badgeBg: 'bg-[#FFD426] text-[#161616]',
+    accentText: 'text-[#B45309]',
+    tag: 'Pelajar ≤ 12 Tahun',
+  },
+};
+
 /**
  * Deterministic 25x25 realistic dummy QRIS QR matrix SVG (finder patterns, timing lines,
  * alignment pattern, deterministic data modules seeded by reference code, and center emblem).
@@ -56,7 +89,6 @@ const DOC_TYPE_LABELS: Record<DocumentType, string> = {
 function DummyQrisSvg({ seedText }: { seedText: string }) {
   const size = 25;
   const cells = useMemo(() => {
-    // Simple deterministic hash from seedText
     let seed = 2166136261;
     for (let i = 0; i < seedText.length; i++) {
       seed ^= seedText.charCodeAt(i);
@@ -113,13 +145,11 @@ function DummyQrisSvg({ seedText }: { seedText: string }) {
           continue;
         }
 
-        // Timing patterns
         if (r === 6 || c === 6) {
           if ((r + c) % 2 === 0) grid.push({ r, c });
           continue;
         }
 
-        // Deterministic pseudo-random data module
         const v = Math.imul((r + 1) * 374761393 + (c + 1) * 668265263 + seed, 1274126177);
         if (((v >>> 24) ^ (r * 3 + c * 5)) % 2 === 0) {
           grid.push({ r, c });
@@ -148,7 +178,6 @@ function DummyQrisSvg({ seedText }: { seedText: string }) {
           fill="#161616"
         />
       ))}
-      {/* Center QRIS Chess Emblem */}
       <rect
         x="10.7"
         y="10.7"
@@ -234,7 +263,13 @@ export function RegistrationWizardView({
     [competitions, activeCategory]
   );
 
-  // Live QRIS countdown while QRIS scan popup is open
+  const activeVisual =
+    CATEGORY_VISUALS[activeCategory?.category_id ?? 1] ?? CATEGORY_VISUALS[1];
+
+  const completedChecklistCount =
+    (docFileData ? 1 : 0) + (paymentCompleted ? 1 : 0) + (payFileData ? 1 : 0);
+  const completionPct = Math.round((completedChecklistCount / 3) * 100);
+
   useEffect(() => {
     if (!qrisModalOpen || qrisPhase !== 'scan') return;
     const interval = window.setInterval(() => {
@@ -443,174 +478,280 @@ export function RegistrationWizardView({
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.3 }}
-        className="mx-auto max-w-2xl rounded-3xl border-[3.5px] border-[#161616] bg-white p-6 sm:p-8 shadow-[8px_8px_0_#161616] text-center space-y-6"
+        className="mx-auto max-w-2xl overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[8px_8px_0_#161616]"
       >
-        <div className="flex flex-col items-center">
-          <motion.div
-            initial={{ scale: 0.4, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-            className="relative flex h-20 w-20 items-center justify-center rounded-full border-[3.5px] border-[#161616] bg-[#41CC2B] shadow-[4px_4px_0_#161616]"
+        <div className="poster-sunburst px-6 py-7 text-center text-white relative overflow-hidden">
+          <div className="flex flex-col items-center relative z-10">
+            <motion.div
+              initial={{ scale: 0.4, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              className="relative flex h-20 w-20 items-center justify-center rounded-full border-[3.5px] border-[#161616] bg-[#41CC2B] shadow-[4px_4px_0_#161616]"
+            >
+              <svg viewBox="0 0 36 36" className="h-11 w-11" aria-hidden="true">
+                <motion.path
+                  d="M8 18.5L15 25.5L28.5 11"
+                  fill="none"
+                  stroke="#161616"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.55, delay: 0.15, ease: 'easeOut' }}
+                />
+              </svg>
+            </motion.div>
+
+            <h1 className="mt-4 font-poster poster-title-shadow text-2xl sm:text-3xl text-white">
+              Pendaftaran Anda Selesai!
+            </h1>
+            <p className="mt-1.5 max-w-md text-xs sm:text-sm font-semibold text-blue-100">
+              Data identitas KTP dan screenshot bukti pembayaran QRIS telah diterima dan masuk antrean verifikasi Admin UKM Catur UNNES.
+            </p>
+          </div>
+        </div>
+
+        <div className="h-3 w-full border-y-[3px] border-[#161616] poster-chess-stripe" aria-hidden="true" />
+
+        <div className="p-6 sm:p-8 text-center space-y-6">
+          <div className="rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0] p-4 sm:p-5 text-left space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-dashed border-[#161616]/25">
+              <span className="text-xs font-bold text-[#161616]/70">Kode Registrasi Resmi</span>
+              <span className="font-mono text-base sm:text-lg font-extrabold text-[#1560DB]">
+                {submittedReg.registration_code}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <span className="font-bold text-[#161616]/65">Nama Peserta</span>
+              <span className="font-extrabold text-right text-[#161616]">
+                {submittedReg.participant_name}
+              </span>
+              <span className="font-bold text-[#161616]/65">Kategori Lomba</span>
+              <span className="font-extrabold text-right text-[#161616]">
+                {submittedReg.category_name}
+              </span>
+              <span className="font-bold text-[#161616]/65">Biaya Dibayarkan</span>
+              <span className="font-mono font-extrabold text-right text-[#E84118]">
+                {formatRupiah(submittedReg.payment?.amount ?? submittedReg.category_fee)}
+              </span>
+              <span className="font-bold text-[#161616]/65">Status Saat Ini</span>
+              <span className="font-extrabold text-right text-[#B45309]">
+                {submittedReg.status_akhir}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onSuccess(submittedReg)}
+            className="btn-3d btn-3d-blue inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-extrabold cursor-pointer"
           >
-            <svg viewBox="0 0 36 36" className="h-11 w-11" aria-hidden="true">
-              <motion.path
-                d="M8 18.5L15 25.5L28.5 11"
-                fill="none"
-                stroke="#161616"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.55, delay: 0.15, ease: 'easeOut' }}
-              />
-            </svg>
-          </motion.div>
-
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border-2 border-[#161616] bg-[#DCFCE7] px-3.5 py-1 text-xs font-extrabold text-[#14532D]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Pendaftaran Berhasil Dikirim</span>
-          </span>
-
-          <h1 className="mt-3 font-poster text-2xl sm:text-3xl text-[#161616]">
-            Pendaftaran Anda Selesai!
-          </h1>
-          <p className="mt-1.5 max-w-md text-xs sm:text-sm font-medium text-[#161616]/75">
-            Data identitas KTP dan screenshot bukti pembayaran QRIS Anda telah diterima dan masuk antrean verifikasi Admin UKM Catur UNNES.
-          </p>
+            <span>Pantau Status Pendaftaran Saya</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
-
-        <div className="rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0] p-4 sm:p-5 text-left space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-[#161616]/15">
-            <span className="text-xs font-bold text-[#161616]/70">Kode Registrasi Resmi</span>
-            <span className="font-mono text-base sm:text-lg font-extrabold text-[#1560DB]">
-              {submittedReg.registration_code}
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <span className="font-bold text-[#161616]/65">Nama Peserta</span>
-            <span className="font-extrabold text-right text-[#161616]">
-              {submittedReg.participant_name}
-            </span>
-            <span className="font-bold text-[#161616]/65">Kategori Lomba</span>
-            <span className="font-extrabold text-right text-[#161616]">
-              {submittedReg.category_name}
-            </span>
-            <span className="font-bold text-[#161616]/65">Biaya Dibayarkan</span>
-            <span className="font-mono font-extrabold text-right text-[#E84118]">
-              {formatRupiah(submittedReg.payment?.amount ?? submittedReg.category_fee)}
-            </span>
-            <span className="font-bold text-[#161616]/65">Status Saat Ini</span>
-            <span className="font-extrabold text-right text-[#B45309]">
-              {submittedReg.status_akhir}
-            </span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => onSuccess(submittedReg)}
-          className="poster-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border-[3px] border-[#161616] bg-[#1560DB] px-7 py-3.5 text-sm font-extrabold text-white shadow-[5px_5px_0_#161616] cursor-pointer"
-        >
-          <span>Pantau Status Pendaftaran Saya</span>
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </button>
       </motion.div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Header & 5-Step Progress Bar */}
-      <div className="rounded-2xl border-[3px] border-[#161616] bg-white p-5 shadow-[5px_5px_0_#161616] space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="font-poster text-xl sm:text-2xl text-[#161616]">
-              Formulir Pendaftaran Lomba
-            </h1>
-            <p className="text-xs sm:text-sm font-medium text-[#161616]/75">
-              {activeCompetition?.competition_name ?? 'Kejuaraan Catur UNNES 2026'} · Batas pendaftaran 10 Desember 2026
-            </p>
+      {/* CHAMPIONSHIP HERO HEADER & 5-STEP ARENA TRACKER */}
+      <div className="overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+        {/* Electric Cobalt Sunburst Top Banner */}
+        <div className="relative overflow-hidden poster-sunburst px-5 sm:px-7 py-5 sm:py-6 text-white">
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-xl">
+              <p className="text-xs font-extrabold text-[#FFD426]">
+                {activeCompetition?.competition_name ?? 'Kejuaraan Catur UNNES 2026'} · Batas Pendaftaran 10 Desember 2026
+              </p>
+              <h1 className="mt-1 font-poster poster-title-shadow text-2xl sm:text-3xl leading-tight text-white">
+                Formulir Pendaftaran Lomba
+              </h1>
+              <p className="mt-1.5 text-xs sm:text-sm font-medium text-blue-50/95">
+                Lengkapi 5 tahap singkat: pilih kategori, unggah KTP/identitas, bayar QRIS, lalu kirim screenshot bukti pembayaran.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="hidden sm:block text-right">
+                <p className="font-mono text-[11px] font-bold text-blue-100">Status Portal</p>
+                <p className="font-poster text-base text-[#41CC2B] poster-item-outline">
+                  Pendaftaran Dibuka
+                </p>
+                <p className="font-mono text-[11px] font-semibold text-white/85">
+                  Tahap {step} dari 5
+                </p>
+              </div>
+              <ChessMascotKnight className="hidden md:block w-24 h-auto -my-3 drop-shadow-[4px_4px_0_rgba(22,22,22,0.45)] pointer-events-none" />
+            </div>
           </div>
-          <span className="font-mono text-xs font-extrabold text-[#16A34A]">
-            Pendaftaran Dibuka
-          </span>
         </div>
 
-        <ol className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          {STEPS.map((s) => {
-            const isCurrent = step === s.num;
-            const isDone = step > s.num;
-            return (
-              <li key={s.num}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (s.num < step) {
-                      setStepError(null);
-                      setStep(s.num);
-                    }
-                  }}
-                  disabled={s.num > step}
-                  className={`flex w-full items-center gap-2 rounded-xl border-2 border-[#161616] px-2.5 py-2 text-left text-[11px] sm:text-xs font-extrabold transition-colors ${
-                    isCurrent
-                      ? 'bg-[#FFD426] text-[#161616] shadow-[3px_3px_0_#161616]'
-                      : isDone
-                      ? 'bg-[#41CC2B] text-[#161616] cursor-pointer'
-                      : 'bg-[#F4EFE0] text-[#161616]/55 cursor-not-allowed'
-                  }`}
-                >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#161616] bg-white font-mono text-[10px] text-[#161616]">
-                    {isDone ? <Check className="h-3 w-3" /> : s.num}
-                  </span>
-                  <span className="truncate">{s.label}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        {/* Classic Checkered Chess Divider */}
+        <div
+          className="h-3 w-full border-y-[3px] border-[#161616] poster-chess-stripe"
+          aria-hidden="true"
+        />
+
+        {/* 5-Step Interactive Progress Strip */}
+        <div className="bg-[#F4EFE0]/70 px-4 sm:px-6 py-4">
+          <ol className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {STEPS.map((s) => {
+              const isCurrent = step === s.num;
+              const isDone = step > s.num;
+              return (
+                <li key={s.num}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (s.num < step) {
+                        setStepError(null);
+                        setStep(s.num);
+                      }
+                    }}
+                    disabled={s.num > step}
+                    className={`flex w-full items-center gap-2.5 rounded-xl border-[2.5px] border-[#161616] px-3 py-2.5 text-left text-xs font-extrabold transition-all ${
+                      isCurrent
+                        ? 'poster-gold-halftone text-[#161616] shadow-[4px_4px_0_#161616] -translate-y-0.5'
+                        : isDone
+                        ? 'poster-lime-halftone text-[#161616] shadow-[2px_2px_0_#161616] cursor-pointer hover:-translate-y-0.5'
+                        : 'bg-white text-[#161616]/50 cursor-not-allowed'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 border-[#161616] font-mono text-[11px] font-extrabold ${
+                        isCurrent
+                          ? 'bg-[#161616] text-[#FFD426]'
+                          : isDone
+                          ? 'bg-white text-[#15803D]'
+                          : 'bg-[#F4EFE0] text-[#161616]/55'
+                      }`}
+                    >
+                      {isDone ? <Check className="h-3.5 w-3.5 stroke-[3]" /> : s.num}
+                    </span>
+                    <span className="truncate">{s.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
 
-      {/* Main Split Grid: Step Form (Left) + Live Summary (Right) */}
+      {/* MAIN SPLIT GRID: STEP WORKSPACE (LEFT 8) + CHAMPIONSHIP TOURNAMENT PASS (RIGHT 4) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 rounded-2xl border-[3px] border-[#161616] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#161616]">
-          <form onSubmit={handleSubmit} noValidate className="space-y-5">
-            {/* STEP 1: KATEGORI LOMBA */}
+        <div className="lg:col-span-8 overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+          {/* Step Context Ribbon */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#161616] bg-[#EAE2CC] px-5 sm:px-6 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg border-2 border-[#161616] bg-[#1560DB] font-mono text-xs font-extrabold text-[#FFD426]">
+                {step}
+              </span>
+              <h2 className="font-poster text-base sm:text-lg text-[#161616]">
+                {step === 1
+                  ? 'Pilih Kategori Pertandingan'
+                  : step === 2
+                  ? 'Biodata Peserta & Unggah KTP'
+                  : step === 3
+                  ? 'Pembayaran Biaya Lomba via QRIS'
+                  : step === 4
+                  ? 'Unggah Screenshot Bukti Pembayaran'
+                  : 'Ringkasan Akhir & Kirim Pendaftaran'}
+              </h2>
+            </div>
+            <span className="font-mono text-xs font-bold text-[#161616]/70">
+              {activeCategory?.category_name} · {formatRupiah(activeCategory?.registration_fee ?? 0)}
+            </span>
+          </div>
+
+          <form onSubmit={handleSubmit} noValidate className="p-5 sm:p-6 space-y-6">
+            {/* STEP 1: KATEGORI LOMBA — COLLECTIBLE CHAMPIONSHIP CARDS */}
             {step === 1 && (
               <div className="space-y-4">
-                <h2 className="font-poster text-lg text-[#161616]">
-                  Langkah 1 — Pilih Lomba &amp; Kategori
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <p className="text-xs sm:text-sm font-medium text-[#161616]/75">
+                  Pilih satu kategori sesuai kelompok usia atau status pelajar/mahasiswa Anda. Kuota kursi diperbarui secara langsung.
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {categories.map((cat) => {
                     const selected = cat.category_id === selectedCategoryId;
                     const isFull = cat.remaining_quota <= 0;
+                    const vis = CATEGORY_VISUALS[cat.category_id] ?? CATEGORY_VISUALS[1];
+                    const filledCount = Math.max(0, cat.quota - cat.remaining_quota);
+                    const fillPct = Math.min(100, Math.round((filledCount / Math.max(1, cat.quota)) * 100));
+
                     return (
                       <button
                         key={cat.category_id}
                         type="button"
                         disabled={isFull}
                         onClick={() => setSelectedCategoryId(cat.category_id)}
-                        className={`poster-btn rounded-xl border-[2.5px] border-[#161616] p-4 text-left transition-colors cursor-pointer disabled:opacity-50 ${
+                        className={`trading-card-3d group relative rounded-2xl border-[3px] border-[#161616] p-4 sm:p-5 text-left cursor-pointer disabled:opacity-50 ${
                           selected
-                            ? 'bg-[#FFD426] shadow-[4px_4px_0_#161616]'
-                            : 'bg-[#F4EFE0] hover:bg-white'
+                            ? 'poster-gold-halftone'
+                            : 'bg-[#F4EFE0]/70 hover:bg-white'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-poster text-base text-[#161616]">
-                            {cat.category_name}
-                          </span>
-                          <span className="font-mono tabular-nums text-sm font-extrabold text-[#E84118]">
-                            {formatRupiah(cat.registration_fee)}
-                          </span>
+                        {/* Top row: Chess piece emblem + Title + Fee */}
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-center gap-3">
+                            <span
+                              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-[2.5px] border-[#161616] text-2xl shadow-[3px_3px_0_#161616] ${vis.badgeBg}`}
+                              aria-hidden="true"
+                            >
+                              {vis.piece}
+                            </span>
+                            <div>
+                              <span className="block font-poster text-lg leading-tight text-[#161616]">
+                                {cat.category_name}
+                              </span>
+                              <span className="mt-0.5 block text-[11px] font-bold text-[#161616]/65">
+                                {vis.tag}
+                              </span>
+                            </div>
+                          </div>
+
+                          {selected && (
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#161616] bg-[#41CC2B] text-[#161616] shadow-[2px_2px_0_#161616]">
+                              <Check className="h-4 w-4 stroke-[3]" aria-hidden="true" />
+                            </span>
+                          )}
                         </div>
-                        <p className="mt-1.5 text-xs font-medium text-[#161616]/80">
+
+                        <p className="mt-3.5 text-xs font-semibold leading-relaxed text-[#161616]/85">
                           {cat.eligibility_hint}
                         </p>
-                        <p className="mt-2 font-mono tabular-nums text-[11px] font-bold text-[#1560DB]">
-                          Kuota tersisa: {cat.remaining_quota} dari {cat.quota} kursi
-                        </p>
+
+                        {/* Price + Quota Progress Bar */}
+                        <div className="mt-4 pt-3 border-t-2 border-dashed border-[#161616]/20 space-y-2">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-[11px] font-extrabold text-[#161616]/70">
+                              Biaya Pendaftaran
+                            </span>
+                            <span className="font-mono tabular-nums text-base font-extrabold text-[#E84118]">
+                              {formatRupiah(cat.registration_fee)}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between font-mono tabular-nums text-[11px] font-bold">
+                              <span className={vis.accentText}>
+                                Sisa {cat.remaining_quota} dari {cat.quota} kursi
+                              </span>
+                              <span className="text-[#161616]/60">{fillPct}% terisi</span>
+                            </div>
+                            <div className="h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-[#161616] bg-white">
+                              <div
+                                className={`h-full transition-all duration-300 ${
+                                  selected ? 'bg-[#1560DB]' : 'bg-[#41CC2B]'
+                                }`}
+                                style={{ width: `${Math.max(8, fillPct)}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
                       </button>
                     );
                   })}
@@ -621,20 +762,11 @@ export function RegistrationWizardView({
             {/* STEP 2: DATA PESERTA + KTP / KETERANGAN IDENTITAS */}
             {step === 2 && (
               <div className="space-y-5">
-                <div>
-                  <h2 className="font-poster text-lg text-[#161616]">
-                    Langkah 2 — Data Peserta &amp; KTP / Keterangan Identitas
-                  </h2>
-                  <p className="mt-0.5 text-xs font-medium text-[#161616]/70">
-                    Lengkapi biodata dan unggah foto/scan KTP, KTM, atau Kartu Pelajar untuk verifikasi Admin.
-                  </p>
-                </div>
-
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
                       htmlFor="wiz-name"
-                      className="block text-xs font-extrabold text-[#161616] mb-1"
+                      className="block text-xs font-extrabold text-[#161616] mb-1.5"
                     >
                       Nama Peserta (Sesuai KTP / Identitas) *
                     </label>
@@ -643,13 +775,13 @@ export function RegistrationWizardView({
                       type="text"
                       value={participantName}
                       onChange={(e) => setParticipantName(e.target.value)}
-                      className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/40 px-3.5 py-2.5 text-sm font-medium text-[#161616] focus:bg-white"
+                      className="w-full rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/50 px-3.5 py-2.5 text-sm font-semibold text-[#161616] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="wiz-idnum"
-                      className="block text-xs font-extrabold text-[#161616] mb-1"
+                      className="block text-xs font-extrabold text-[#161616] mb-1.5"
                     >
                       NIK (KTP) / NIM / NISN *
                     </label>
@@ -659,13 +791,13 @@ export function RegistrationWizardView({
                       value={identityNumber}
                       onChange={(e) => setIdentityNumber(e.target.value)}
                       placeholder="Contoh: 3374061204030002 / 2404130056"
-                      className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/40 px-3.5 py-2.5 font-mono text-sm font-medium text-[#161616] focus:bg-white"
+                      className="w-full rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/50 px-3.5 py-2.5 font-mono text-sm font-semibold text-[#161616] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="wiz-inst"
-                      className="block text-xs font-extrabold text-[#161616] mb-1"
+                      className="block text-xs font-extrabold text-[#161616] mb-1.5"
                     >
                       Asal Institusi / Universitas / Klub *
                     </label>
@@ -675,13 +807,13 @@ export function RegistrationWizardView({
                       value={institution}
                       onChange={(e) => setInstitution(e.target.value)}
                       placeholder="Contoh: Universitas Negeri Semarang"
-                      className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/40 px-3.5 py-2.5 text-sm font-medium text-[#161616] focus:bg-white"
+                      className="w-full rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/50 px-3.5 py-2.5 text-sm font-semibold text-[#161616] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="wiz-title"
-                      className="block text-xs font-extrabold text-[#161616] mb-1"
+                      className="block text-xs font-extrabold text-[#161616] mb-1.5"
                     >
                       Gelar Catur (Opsional)
                     </label>
@@ -691,13 +823,13 @@ export function RegistrationWizardView({
                       value={chessTitle}
                       onChange={(e) => setChessTitle(e.target.value)}
                       placeholder="Contoh: NM, CM, FM, WNM"
-                      className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/40 px-3.5 py-2.5 text-sm font-medium text-[#161616] focus:bg-white"
+                      className="w-full rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/50 px-3.5 py-2.5 text-sm font-semibold text-[#161616] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="wiz-rating"
-                      className="block text-xs font-extrabold text-[#161616] mb-1"
+                      className="block text-xs font-extrabold text-[#161616] mb-1.5"
                     >
                       Rating Catur (Opsional)
                     </label>
@@ -709,13 +841,13 @@ export function RegistrationWizardView({
                       value={chessRating}
                       onChange={(e) => setChessRating(e.target.value)}
                       placeholder="Contoh: 1820"
-                      className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/40 px-3.5 py-2.5 font-mono text-sm font-medium text-[#161616] focus:bg-white"
+                      className="w-full rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/50 px-3.5 py-2.5 font-mono text-sm font-semibold text-[#161616] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="wiz-source"
-                      className="block text-xs font-extrabold text-[#161616] mb-1"
+                      className="block text-xs font-extrabold text-[#161616] mb-1.5"
                     >
                       Sumber Rating (Opsional)
                     </label>
@@ -723,7 +855,7 @@ export function RegistrationWizardView({
                       id="wiz-source"
                       value={ratingSource}
                       onChange={(e) => setRatingSource(e.target.value as '' | RatingSource)}
-                      className="w-full rounded-lg border-2 border-[#161616] bg-[#F4EFE0]/40 px-3.5 py-2.5 text-sm font-medium text-[#161616] focus:bg-white"
+                      className="w-full rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/50 px-3.5 py-2.5 text-sm font-semibold text-[#161616] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1560DB]"
                     >
                       <option value="">— Tanpa Rating —</option>
                       <option value="PERCASI">PERCASI</option>
@@ -733,20 +865,20 @@ export function RegistrationWizardView({
                 </div>
 
                 {/* KTP / Keterangan Identitas Upload Card */}
-                <div className="rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/70 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/80">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#161616] poster-blueprint-blue px-4 py-2.5 text-white">
                     <label
                       htmlFor="wiz-doctype"
-                      className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616]"
+                      className="flex items-center gap-2 text-xs font-extrabold"
                     >
-                      <FileBadge2 className="h-4 w-4 text-[#1560DB]" aria-hidden="true" />
+                      <FileBadge2 className="h-4 w-4 text-[#FFD426]" aria-hidden="true" />
                       <span>Unggah KTP / Keterangan Identitas *</span>
                     </label>
                     <select
                       id="wiz-doctype"
                       value={documentType}
                       onChange={(e) => setDocumentType(e.target.value as DocumentType)}
-                      className="rounded-lg border-2 border-[#161616] bg-white px-2.5 py-1 text-xs font-bold text-[#161616]"
+                      className="rounded-lg border-2 border-[#161616] bg-white px-2.5 py-1 text-xs font-extrabold text-[#161616]"
                     >
                       <option value="KTP">KTP (Kartu Tanda Penduduk)</option>
                       <option value="KTM">KTM (Kartu Tanda Mahasiswa)</option>
@@ -755,59 +887,63 @@ export function RegistrationWizardView({
                     </select>
                   </div>
 
-                  {docFileData ? (
-                    <div className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border-2 border-[#161616] bg-white p-3">
-                      {docMimeType.startsWith('image/') ? (
-                        <img
-                          src={docFileData}
-                          alt="Pratinjau KTP / Identitas"
-                          className="h-24 w-36 rounded-lg border-2 border-[#161616] object-cover shrink-0"
-                        />
-                      ) : (
-                        <div className="flex h-24 w-36 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-[#161616] bg-[#F4EFE0] text-[#1560DB]">
-                          <FileText className="h-7 w-7" aria-hidden="true" />
-                          <span className="mt-1 font-mono text-[10px] font-extrabold">
-                            BERKAS PDF
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0 text-center sm:text-left">
-                        <p className="inline-flex items-center gap-1 text-xs font-extrabold text-[#15803D]">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Berkas {documentType} siap diverifikasi</span>
-                        </p>
-                        <p className="mt-0.5 font-mono text-xs font-bold text-[#161616] truncate">
-                          {docFileName}
-                        </p>
-                        <label className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-lg border-2 border-[#161616] bg-[#FFD426] px-3 py-1 text-[11px] font-extrabold text-[#161616]">
-                          <Upload className="h-3 w-3" aria-hidden="true" />
-                          <span>Ganti Berkas</span>
-                          <input
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.pdf"
-                            onChange={(e) => handleFileChange(e, 'doc')}
-                            className="sr-only"
+                  <div className="p-4">
+                    {docFileData ? (
+                      <div className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border-2 border-[#161616] bg-white p-3.5 shadow-[3px_3px_0_#161616]">
+                        {docMimeType.startsWith('image/') ? (
+                          <img
+                            src={docFileData}
+                            alt="Pratinjau KTP / Identitas"
+                            className="h-24 w-36 rounded-lg border-2 border-[#161616] object-cover shrink-0"
                           />
-                        </label>
+                        ) : (
+                          <div className="flex h-24 w-36 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-[#161616] bg-[#F4EFE0] text-[#1560DB]">
+                            <FileText className="h-7 w-7" aria-hidden="true" />
+                            <span className="mt-1 font-mono text-[10px] font-extrabold">
+                              BERKAS PDF
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0 text-center sm:text-left">
+                          <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#15803D]">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>Berkas {documentType} siap diverifikasi</span>
+                          </p>
+                          <p className="mt-0.5 font-mono text-xs font-bold text-[#161616] truncate">
+                            {docFileName}
+                          </p>
+                          <label className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-[#161616] bg-[#FFD426] px-3 py-1.5 text-xs font-extrabold text-[#161616] shadow-[2px_2px_0_#161616]">
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Ganti Berkas</span>
+                            <input
+                              type="file"
+                              accept=".jpg,.jpeg,.png,.pdf"
+                              onChange={(e) => handleFileChange(e, 'doc')}
+                              className="sr-only"
+                            />
+                          </label>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#161616] bg-white p-5 text-center hover:bg-[#FFD426]/20 transition-colors">
-                      <Upload className="h-6 w-6 text-[#1560DB]" aria-hidden="true" />
-                      <span className="mt-2 text-xs font-extrabold text-[#161616]">
-                        Klik untuk unggah foto KTP / Keterangan Identitas
-                      </span>
-                      <span className="mt-0.5 text-[11px] font-medium text-[#161616]/65">
-                        Format JPG, PNG, atau PDF · Maksimal 2 MB · Pastikan NIK &amp; nama terbaca jelas
-                      </span>
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        onChange={(e) => handleFileChange(e, 'doc')}
-                        className="sr-only"
-                      />
-                    </label>
-                  )}
+                    ) : (
+                      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#161616] bg-white p-6 text-center hover:bg-[#FFD426]/20 transition-colors">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#161616] bg-[#DBEAFE] text-[#1560DB] shadow-[3px_3px_0_#161616]">
+                          <Upload className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className="mt-3 text-xs sm:text-sm font-extrabold text-[#161616]">
+                          Klik untuk unggah foto KTP / Keterangan Identitas
+                        </span>
+                        <span className="mt-1 text-[11px] font-medium text-[#161616]/65">
+                          Format JPG, PNG, atau PDF · Maksimal 2 MB · Pastikan NIK &amp; nama terbaca jelas
+                        </span>
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf"
+                          onChange={(e) => handleFileChange(e, 'doc')}
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -815,105 +951,96 @@ export function RegistrationWizardView({
             {/* STEP 3: PEMBAYARAN QRIS */}
             {step === 3 && (
               <div className="space-y-5">
-                <div>
-                  <h2 className="font-poster text-lg text-[#161616]">
-                    Langkah 3 — Pembayaran Biaya Pendaftaran via QRIS
-                  </h2>
-                  <p className="mt-0.5 text-xs font-medium text-[#161616]/75">
-                    Buka pop-up QRIS resmi UKM Catur UNNES, pindai kode QR, lalu klik{' '}
-                    <span className="font-extrabold text-[#161616]">Selesaikan Pembayaran</span>.
-                  </p>
-                </div>
-
-                {/* Payment Invoice & Action Box */}
-                <div className="rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0] p-5 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#161616]/15">
+                <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0] shadow-[4px_4px_0_#161616]">
+                  <div className="poster-coral-halftone flex flex-wrap items-center justify-between gap-3 border-b-[2.5px] border-[#161616] px-5 py-4 text-white">
                     <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1560DB]">
-                        Tagihan Pendaftaran Lomba
+                      <p className="text-[11px] font-extrabold text-[#FFD426]">
+                        Tagihan Pendaftaran Resmi
                       </p>
-                      <p className="font-poster text-lg text-[#161616]">
+                      <p className="font-poster text-lg sm:text-xl text-white poster-item-outline">
                         {activeCategory?.category_name} — {participantName}
                       </p>
                     </div>
-                    <div className="text-right">
-                      <p className="text-[11px] font-bold text-[#161616]/65">Total Bayar</p>
-                      <p className="font-mono tabular-nums text-2xl font-extrabold text-[#E84118]">
+                    <div className="rounded-xl border-2 border-[#161616] bg-white px-4 py-2 text-right text-[#161616] shadow-[3px_3px_0_#161616]">
+                      <p className="text-[10px] font-bold text-[#161616]/65">Total Bayar</p>
+                      <p className="font-mono tabular-nums text-xl font-extrabold text-[#E84118]">
                         {formatRupiah(activeCategory?.registration_fee ?? 0)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-xl border-2 border-[#161616] bg-white p-3">
-                      <p className="font-bold text-[#161616]/65">Merchant Tujuan</p>
-                      <p className="mt-0.5 font-extrabold text-[#161616]">
-                        UKM CATUR UNNES 2026
-                      </p>
-                      <p className="font-mono text-[11px] text-[#1560DB]">
-                        NMID: ID1026041300567
-                      </p>
+                  <div className="p-5 space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                      <div className="rounded-xl border-2 border-[#161616] bg-white p-3.5">
+                        <p className="font-bold text-[#161616]/65">Merchant Tujuan</p>
+                        <p className="mt-0.5 font-extrabold text-[#161616]">
+                          UKM CATUR UNNES 2026
+                        </p>
+                        <p className="font-mono text-[11px] font-bold text-[#1560DB]">
+                          NMID: ID1026041300567
+                        </p>
+                      </div>
+                      <div className="rounded-xl border-2 border-[#161616] bg-white p-3.5">
+                        <p className="font-bold text-[#161616]/65">Nomor Referensi Tagihan</p>
+                        <p className="mt-0.5 font-mono font-extrabold text-[#161616]">
+                          {qrisReference}
+                        </p>
+                        <p className="text-[11px] font-bold text-[#161616]/65">
+                          Metode: QRIS Nasional (Bebas Biaya Admin)
+                        </p>
+                      </div>
                     </div>
-                    <div className="rounded-xl border-2 border-[#161616] bg-white p-3">
-                      <p className="font-bold text-[#161616]/65">Nomor Referensi Tagihan</p>
-                      <p className="mt-0.5 font-mono font-extrabold text-[#161616]">
-                        {qrisReference}
-                      </p>
-                      <p className="text-[11px] font-bold text-[#161616]/65">
-                        Metode: QRIS Nasional
-                      </p>
-                    </div>
+
+                    {paymentCompleted ? (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-[2.5px] border-[#161616] bg-[#DCFCE7] p-4 shadow-[3px_3px_0_#161616]">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#161616] bg-[#41CC2B] text-[#161616]">
+                            <Check className="h-6 w-6 stroke-[3]" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-extrabold text-[#14532D]">
+                              Pembayaran QRIS Selesai ({paymentCompletedAt} WIB)
+                            </p>
+                            <p className="text-xs font-medium text-[#14532D]/85">
+                              Lanjut ke Langkah 4 untuk mengunggah screenshot bukti pembayaran Anda.
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={openQrisPopup}
+                          className="rounded-lg border-2 border-[#161616] bg-white px-3.5 py-2 text-xs font-extrabold text-[#161616] hover:bg-[#FFD426] cursor-pointer"
+                        >
+                          Lihat QRIS Lagi
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border-[2.5px] border-[#161616] bg-white p-4 shadow-[3px_3px_0_#161616]">
+                        <div className="flex items-center gap-3.5">
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#161616] poster-gold-halftone text-[#161616] shadow-[2px_2px_0_#161616]">
+                            <QrCode className="h-6 w-6" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <p className="text-sm font-extrabold text-[#161616]">
+                              Siap membayar dengan QRIS?
+                            </p>
+                            <p className="text-[11px] font-medium text-[#161616]/70">
+                              Mendukung GoPay, OVO, DANA, ShopeePay, BCA Mobile, BRImo, dan Livin&apos;.
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={openQrisPopup}
+                          className="btn-3d btn-3d-blue inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-extrabold cursor-pointer whitespace-nowrap"
+                        >
+                          <QrCode className="h-4 w-4" aria-hidden="true" />
+                          <span>Buka QRIS &amp; Bayar Sekarang</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
-
-                  {paymentCompleted ? (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#161616] bg-[#DCFCE7] p-4">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#161616] bg-[#41CC2B] text-[#161616]">
-                          <Check className="h-5 w-5 stroke-[3]" aria-hidden="true" />
-                        </span>
-                        <div>
-                          <p className="text-sm font-extrabold text-[#14532D]">
-                            Pembayaran QRIS Selesai ({paymentCompletedAt} WIB)
-                          </p>
-                          <p className="text-xs font-medium text-[#14532D]/85">
-                            Lanjut ke Langkah 4 untuk mengunggah screenshot bukti pembayaran Anda.
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={openQrisPopup}
-                        className="rounded-lg border-2 border-[#161616] bg-white px-3 py-1.5 text-xs font-extrabold text-[#161616] hover:bg-[#FFD426] cursor-pointer"
-                      >
-                        Lihat QRIS Lagi
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border-2 border-[#161616] bg-white p-4">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#161616] bg-[#FFD426] text-[#161616]">
-                          <QrCode className="h-6 w-6" aria-hidden="true" />
-                        </span>
-                        <div>
-                          <p className="text-xs sm:text-sm font-extrabold text-[#161616]">
-                            Siap membayar dengan QRIS?
-                          </p>
-                          <p className="text-[11px] font-medium text-[#161616]/70">
-                            Mendukung semua e-wallet (GoPay, OVO, DANA, ShopeePay) &amp; Mobile Banking.
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={openQrisPopup}
-                        className="poster-btn inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border-[2.5px] border-[#161616] bg-[#1560DB] px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-[4px_4px_0_#161616] cursor-pointer whitespace-nowrap"
-                      >
-                        <QrCode className="h-4 w-4" aria-hidden="true" />
-                        <span>Buka QRIS &amp; Bayar Sekarang</span>
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
             )}
@@ -921,17 +1048,7 @@ export function RegistrationWizardView({
             {/* STEP 4: UNGGAH SCREENSHOT BUKTI PEMBAYARAN */}
             {step === 4 && (
               <div className="space-y-4">
-                <div>
-                  <h2 className="font-poster text-lg text-[#161616]">
-                    Langkah 4 — Unggah Screenshot Bukti Pembayaran
-                  </h2>
-                  <p className="mt-0.5 text-xs font-medium text-[#161616]/75">
-                    Unggah tangkapan layar (screenshot) struk berhasil dari aplikasi pembayaran QRIS Anda agar dapat diverifikasi Admin.
-                  </p>
-                </div>
-
-                {/* Confirmed QRIS Banner */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#161616] bg-[#DCFCE7] px-4 py-3 text-xs font-bold text-[#14532D]">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#161616] bg-[#DCFCE7] px-4 py-3 text-xs font-bold text-[#14532D] shadow-[3px_3px_0_#161616]">
                   <span className="inline-flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
@@ -941,9 +1058,9 @@ export function RegistrationWizardView({
                   <span className="font-mono text-[11px]">{paymentCompletedAt} WIB</span>
                 </div>
 
-                <div className="rounded-xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/70 p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 text-xs font-extrabold text-[#161616]">
+                <div className="overflow-hidden rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0]/80">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#161616] poster-gold-halftone px-4 py-2.5 text-[#161616]">
+                    <span className="flex items-center gap-2 text-xs font-extrabold">
                       <ImageIcon className="h-4 w-4 text-[#E84118]" aria-hidden="true" />
                       <span>Screenshot Bukti Pembayaran QRIS *</span>
                     </span>
@@ -952,62 +1069,66 @@ export function RegistrationWizardView({
                     </span>
                   </div>
 
-                  {payFileData ? (
-                    <div className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border-2 border-[#161616] bg-white p-3.5">
-                      {payMimeType.startsWith('image/') ? (
-                        <img
-                          src={payFileData}
-                          alt="Pratinjau Screenshot Bukti Pembayaran"
-                          className="h-36 w-28 rounded-lg border-2 border-[#161616] object-cover shrink-0"
-                        />
-                      ) : (
-                        <div className="flex h-36 w-28 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-[#161616] bg-[#F4EFE0] text-[#E84118]">
-                          <FileText className="h-8 w-8" aria-hidden="true" />
-                          <span className="mt-1 font-mono text-[10px] font-extrabold">
-                            BUKTI PDF
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0 text-center sm:text-left">
-                        <p className="inline-flex items-center gap-1 text-xs font-extrabold text-[#15803D]">
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                          <span>Screenshot bukti pembayaran terunggah!</span>
-                        </p>
-                        <p className="mt-1 font-mono text-xs font-bold text-[#161616] truncate">
-                          {payFileName}
-                        </p>
-                        <p className="mt-1 text-[11px] font-medium text-[#161616]/70">
-                          Pastikan nominal, tanggal transaksi, dan nama merchant UKM Catur UNNES terlihat jelas.
-                        </p>
-                        <label className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-[#161616] bg-[#FFD426] px-3 py-1.5 text-xs font-extrabold text-[#161616]">
-                          <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Ganti Screenshot</span>
-                          <input
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.pdf"
-                            onChange={(e) => handleFileChange(e, 'pay')}
-                            className="sr-only"
+                  <div className="p-4">
+                    {payFileData ? (
+                      <div className="flex flex-col sm:flex-row items-center gap-4 rounded-xl border-2 border-[#161616] bg-white p-4 shadow-[3px_3px_0_#161616]">
+                        {payMimeType.startsWith('image/') ? (
+                          <img
+                            src={payFileData}
+                            alt="Pratinjau Screenshot Bukti Pembayaran"
+                            className="h-36 w-28 rounded-lg border-2 border-[#161616] object-cover shrink-0"
                           />
-                        </label>
+                        ) : (
+                          <div className="flex h-36 w-28 shrink-0 flex-col items-center justify-center rounded-lg border-2 border-[#161616] bg-[#F4EFE0] text-[#E84118]">
+                            <FileText className="h-8 w-8" aria-hidden="true" />
+                            <span className="mt-1 font-mono text-[10px] font-extrabold">
+                              BUKTI PDF
+                            </span>
+                          </div>
+                        )}
+                        <div className="flex-1 min-w-0 text-center sm:text-left">
+                          <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#15803D]">
+                            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                            <span>Screenshot bukti pembayaran terunggah!</span>
+                          </p>
+                          <p className="mt-1 font-mono text-xs font-bold text-[#161616] truncate">
+                            {payFileName}
+                          </p>
+                          <p className="mt-1 text-[11px] font-medium text-[#161616]/70">
+                            Pastikan nominal, tanggal transaksi, dan nama merchant UKM Catur UNNES terlihat jelas.
+                          </p>
+                          <label className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border-2 border-[#161616] bg-[#FFD426] px-3 py-1.5 text-xs font-extrabold text-[#161616] shadow-[2px_2px_0_#161616]">
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Ganti Screenshot</span>
+                            <input
+                              type="file"
+                              accept=".jpg,.jpeg,.png,.pdf"
+                              onChange={(e) => handleFileChange(e, 'pay')}
+                              className="sr-only"
+                            />
+                          </label>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#161616] bg-white p-7 text-center hover:bg-[#FFD426]/20 transition-colors">
-                      <Upload className="h-7 w-7 text-[#E84118]" aria-hidden="true" />
-                      <span className="mt-2 text-xs sm:text-sm font-extrabold text-[#161616]">
-                        Klik untuk unggah Screenshot Bukti Pembayaran
-                      </span>
-                      <span className="mt-1 text-[11px] font-medium text-[#161616]/65">
-                        Format JPG, PNG, atau PDF · Maksimal 2 MB
-                      </span>
-                      <input
-                        type="file"
-                        accept=".jpg,.jpeg,.png,.pdf"
-                        onChange={(e) => handleFileChange(e, 'pay')}
-                        className="sr-only"
-                      />
-                    </label>
-                  )}
+                    ) : (
+                      <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#161616] bg-white p-7 text-center hover:bg-[#FFD426]/20 transition-colors">
+                        <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-[#161616] bg-[#FEE2E2] text-[#E84118] shadow-[3px_3px_0_#161616]">
+                          <Upload className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className="mt-3 text-xs sm:text-sm font-extrabold text-[#161616]">
+                          Klik untuk unggah Screenshot Bukti Pembayaran
+                        </span>
+                        <span className="mt-1 text-[11px] font-medium text-[#161616]/65">
+                          Format JPG, PNG, atau PDF · Maksimal 2 MB
+                        </span>
+                        <input
+                          type="file"
+                          accept=".jpg,.jpeg,.png,.pdf"
+                          onChange={(e) => handleFileChange(e, 'pay')}
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -1015,12 +1136,8 @@ export function RegistrationWizardView({
             {/* STEP 5: RINGKASAN & SELESAIKAN PENDAFTARAN */}
             {step === 5 && (
               <div className="space-y-4">
-                <h2 className="font-poster text-lg text-[#161616]">
-                  Langkah 5 — Ringkasan &amp; Selesaikan Pendaftaran
-                </h2>
-
-                <div className="rounded-xl border-2 border-[#161616] bg-[#F4EFE0] p-4 space-y-3 text-xs sm:text-sm">
-                  <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-2xl border-[2.5px] border-[#161616] bg-[#F4EFE0] p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <span className="font-bold text-[#161616]/70">Lomba</span>
                     <span className="font-extrabold text-[#161616]">
                       {activeCompetition?.competition_name}
@@ -1047,7 +1164,7 @@ export function RegistrationWizardView({
                   </div>
 
                   {/* Mini Preview Strip of KTP & Payment Screenshot */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t-2 border-[#161616]/15">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t-2 border-dashed border-[#161616]/25">
                     <div className="flex items-center gap-2.5 rounded-xl border-2 border-[#161616] bg-white p-2.5">
                       {docMimeType.startsWith('image/') && docFileData ? (
                         <img
@@ -1090,14 +1207,14 @@ export function RegistrationWizardView({
                   </div>
                 </div>
 
-                <label className="flex items-start gap-3 rounded-xl border-2 border-[#161616] bg-white p-3.5 cursor-pointer">
+                <label className="flex items-start gap-3 rounded-xl border-[2.5px] border-[#161616] bg-white p-4 cursor-pointer hover:bg-[#F4EFE0]/40 transition-colors">
                   <input
                     type="checkbox"
                     checked={confirmed}
                     onChange={(e) => setConfirmed(e.target.checked)}
                     className="mt-0.5 h-4 w-4 shrink-0 accent-[#1560DB]"
                   />
-                  <span className="text-xs font-medium leading-relaxed text-[#161616]/85">
+                  <span className="text-xs font-semibold leading-relaxed text-[#161616]/85">
                     Saya menyatakan seluruh data peserta, berkas KTP/Identitas, dan screenshot bukti pembayaran QRIS adalah benar dan siap diverifikasi oleh Admin UKM Catur UNNES.
                   </span>
                 </label>
@@ -1107,14 +1224,14 @@ export function RegistrationWizardView({
             {stepError && (
               <div
                 role="alert"
-                className="rounded-xl border-2 border-[#161616] bg-[#FEE2E2] px-4 py-3 text-xs font-bold text-[#991B1B]"
+                className="rounded-xl border-2 border-[#161616] bg-[#FEE2E2] px-4 py-3 text-xs font-extrabold text-[#991B1B]"
               >
                 {stepError}
               </div>
             )}
 
-            {/* Wizard Action Controls */}
-            <div className="flex items-center justify-between gap-3 pt-3 border-t-2 border-[#161616]/10">
+            {/* Tactile 3D Wizard Action Controls */}
+            <div className="flex items-center justify-between gap-3 pt-4 border-t-2 border-dashed border-[#161616]/20">
               <button
                 type="button"
                 disabled={step === 1}
@@ -1122,108 +1239,174 @@ export function RegistrationWizardView({
                   setStepError(null);
                   setStep((s) => Math.max(1, s - 1));
                 }}
-                className="btn-3d btn-3d-gold rounded-xl px-4 py-2 text-xs font-extrabold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+                className="btn-3d btn-3d-gold inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-extrabold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
               >
-                ← Kembali
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Kembali</span>
               </button>
 
               {step < 5 ? (
                 <button
                   type="button"
                   onClick={() => validateAndAdvance(step + 1)}
-                  className="poster-btn rounded-xl border-[2.5px] border-[#161616] bg-[#1560DB] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-[3px_3px_0_#161616] cursor-pointer"
+                  className="btn-3d btn-3d-blue inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-extrabold cursor-pointer"
                 >
-                  {step === 1
-                    ? 'Lanjut ke Data & KTP'
-                    : step === 2
-                    ? 'Lanjut ke Bayar QRIS'
-                    : step === 3
-                    ? 'Lanjut Unggah Bukti Bayar'
-                    : 'Lanjut ke Ringkasan'}
+                  <span>
+                    {step === 1
+                      ? 'Lanjut ke Data & KTP'
+                      : step === 2
+                      ? 'Lanjut ke Bayar QRIS'
+                      : step === 3
+                      ? 'Lanjut Unggah Bukti Bayar'
+                      : 'Lanjut ke Ringkasan'}
+                  </span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               ) : (
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="poster-btn rounded-xl border-[2.5px] border-[#161616] bg-[#41CC2B] px-6 py-2.5 text-sm font-extrabold text-[#161616] shadow-[4px_4px_0_#161616] cursor-pointer disabled:opacity-50"
+                  className="btn-3d btn-3d-lime inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-extrabold cursor-pointer disabled:opacity-50"
                 >
-                  {submitting ? 'Menyelesaikan Pendaftaran...' : 'Selesaikan Pendaftaran'}
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {submitting ? 'Menyelesaikan Pendaftaran...' : 'Selesaikan Pendaftaran'}
+                  </span>
                 </button>
               )}
             </div>
           </form>
         </div>
 
-        {/* Right Side: Live Selection & Checklist Summary Card */}
-        <aside className="lg:col-span-4 rounded-2xl border-[3px] border-[#161616] bg-[#EAE2CC] p-5 shadow-[5px_5px_0_#161616] space-y-4">
-          <h3 className="font-poster text-base text-[#161616]">Ringkasan Pendaftaran</h3>
-          <dl className="space-y-2.5 text-xs border-y-2 border-[#161616]/15 py-3">
-            <div className="flex justify-between gap-2">
-              <dt className="font-bold text-[#161616]/70">Lomba</dt>
-              <dd className="font-extrabold text-right text-[#161616]">
-                {activeCompetition?.competition_name}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="font-bold text-[#161616]/70">Kategori</dt>
-              <dd className="font-extrabold text-[#1560DB]">
-                {activeCategory?.category_name}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="font-bold text-[#161616]/70">Biaya</dt>
-              <dd className="font-mono tabular-nums font-extrabold text-[#E84118]">
-                {formatRupiah(activeCategory?.registration_fee ?? 0)}
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="font-bold text-[#161616]/70">Kuota Tersisa</dt>
-              <dd className="font-mono tabular-nums font-extrabold text-[#161616]">
-                {activeCategory?.remaining_quota ?? 0} dari {activeCategory?.quota ?? 0}
-              </dd>
-            </div>
-          </dl>
-
-          {/* Live Kelengkapan Checklist */}
-          <div className="rounded-xl border-2 border-[#161616] bg-white p-3.5 space-y-2 text-xs">
-            <p className="font-extrabold text-[#161616]">Progres Kelengkapan:</p>
-            <ul className="space-y-1.5 font-bold">
-              <li
-                className={`flex items-center gap-2 ${
-                  docFileData ? 'text-[#15803D]' : 'text-[#161616]/55'
-                }`}
+        {/* RIGHT SIDEBAR: CHAMPIONSHIP TOURNAMENT PASS TICKET */}
+        <aside className="lg:col-span-4 overflow-hidden rounded-3xl border-[3.5px] border-[#161616] bg-white shadow-[7px_7px_0_#161616]">
+          {/* Ticket Header */}
+          <div className="poster-blueprint-blue px-5 py-4 text-white border-b-[3px] border-[#161616]">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10px] font-bold text-[#FFD426]">
+                  PASS PESERTA · 2026
+                </p>
+                <h3 className="font-poster text-lg leading-tight text-white poster-item-outline">
+                  Ringkasan Pilihan
+                </h3>
+              </div>
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-[#161616] text-2xl shadow-[3px_3px_0_#161616] ${activeVisual.badgeBg}`}
+                aria-hidden="true"
               >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>KTP / Keterangan Identitas</span>
-              </li>
-              <li
-                className={`flex items-center gap-2 ${
-                  paymentCompleted ? 'text-[#15803D]' : 'text-[#161616]/55'
-                }`}
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Pembayaran QRIS Selesai</span>
-              </li>
-              <li
-                className={`flex items-center gap-2 ${
-                  payFileData ? 'text-[#15803D]' : 'text-[#161616]/55'
-                }`}
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Screenshot Bukti Pembayaran</span>
-              </li>
-            </ul>
+                {activeVisual.piece}
+              </span>
+            </div>
           </div>
 
-          {step > 1 && (
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className="w-full rounded-lg border-2 border-[#161616] bg-white py-2 text-xs font-extrabold text-[#161616] hover:bg-[#FFD426] transition-colors cursor-pointer"
-            >
-              Ganti Kategori
-            </button>
-          )}
+          {/* Ticket Body */}
+          <div className="p-5 space-y-4">
+            <dl className="space-y-2.5 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="font-bold text-[#161616]/65">Lomba</dt>
+                <dd className="font-extrabold text-right text-[#161616]">
+                  {activeCompetition?.competition_name}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="font-bold text-[#161616]/65">Kategori</dt>
+                <dd className="font-extrabold text-[#1560DB]">
+                  {activeCategory?.category_name}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="font-bold text-[#161616]/65">Kuota Tersisa</dt>
+                <dd className="font-mono tabular-nums font-extrabold text-[#161616]">
+                  {activeCategory?.remaining_quota ?? 0} dari {activeCategory?.quota ?? 0}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Bold Fee Plaque */}
+            <div className="rounded-xl border-2 border-[#161616] poster-gold-halftone px-4 py-3 flex items-center justify-between shadow-[3px_3px_0_#161616]">
+              <span className="text-xs font-extrabold text-[#161616]">Biaya Kategori</span>
+              <span className="font-mono tabular-nums text-lg font-extrabold text-[#161616]">
+                {formatRupiah(activeCategory?.registration_fee ?? 0)}
+              </span>
+            </div>
+
+            {/* Perforated Ticket Divider */}
+            <div className="relative py-1">
+              <div className="border-t-2 border-dashed border-[#161616]/30" />
+            </div>
+
+            {/* Live Kelengkapan Progress Meter */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-extrabold">
+                <span className="text-[#161616]">Progres Kelengkapan</span>
+                <span className="font-mono tabular-nums text-[#1560DB]">{completionPct}%</span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full border-2 border-[#161616] bg-[#F4EFE0]">
+                <div
+                  className="h-full bg-[#41CC2B] transition-all duration-300"
+                  style={{ width: `${Math.max(5, completionPct)}%` }}
+                />
+              </div>
+
+              <ul className="space-y-2 pt-1 text-xs font-bold">
+                <li
+                  className={`flex items-center gap-2 rounded-lg border border-[#161616]/20 px-2.5 py-2 ${
+                    docFileData
+                      ? 'bg-[#DCFCE7] text-[#14532D]'
+                      : 'bg-[#F4EFE0]/60 text-[#161616]/60'
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>KTP / Keterangan Identitas</span>
+                </li>
+                <li
+                  className={`flex items-center gap-2 rounded-lg border border-[#161616]/20 px-2.5 py-2 ${
+                    paymentCompleted
+                      ? 'bg-[#DCFCE7] text-[#14532D]'
+                      : 'bg-[#F4EFE0]/60 text-[#161616]/60'
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Pembayaran QRIS Selesai</span>
+                </li>
+                <li
+                  className={`flex items-center gap-2 rounded-lg border border-[#161616]/20 px-2.5 py-2 ${
+                    payFileData
+                      ? 'bg-[#DCFCE7] text-[#14532D]'
+                      : 'bg-[#F4EFE0]/60 text-[#161616]/60'
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Screenshot Bukti Pembayaran</span>
+                </li>
+              </ul>
+            </div>
+
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={() => setStep(1)}
+                className="btn-3d btn-3d-gold w-full rounded-xl py-2 text-xs font-extrabold cursor-pointer"
+              >
+                Ganti Kategori
+              </button>
+            )}
+
+            {/* Compact Tournament Clock Prop Footer */}
+            <div className="flex items-center justify-between gap-3 rounded-xl border-2 border-[#161616] bg-[#F4EFE0] p-3">
+              <div className="text-[11px] leading-snug">
+                <p className="font-extrabold text-[#161616] inline-flex items-center gap-1">
+                  <Trophy className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+                  <span>Rapid 15+5 · Swiss</span>
+                </p>
+                <p className="mt-0.5 font-medium text-[#161616]/70">
+                  Auditorium Prof. Wuryanto UNNES · 12 Des 2026
+                </p>
+              </div>
+              <ChessClockProp className="w-16 h-auto shrink-0" />
+            </div>
+          </div>
         </aside>
       </div>
 
@@ -1243,8 +1426,7 @@ export function RegistrationWizardView({
           >
             {qrisPhase === 'scan' ? (
               <div>
-                {/* QRIS Top Header */}
-                <div className="flex items-center justify-between border-b-[3px] border-[#161616] bg-[#1560DB] px-5 py-3.5 text-white">
+                <div className="flex items-center justify-between border-b-[3px] border-[#161616] poster-sunburst px-5 py-3.5 text-white">
                   <div className="flex items-center gap-2">
                     <span className="rounded-lg border-2 border-[#161616] bg-[#FFD426] px-2 py-0.5 font-poster text-xs text-[#161616]">
                       QRIS
@@ -1268,7 +1450,6 @@ export function RegistrationWizardView({
                   </button>
                 </div>
 
-                {/* QRIS Body */}
                 <div className="p-5 sm:p-6 space-y-4 text-center">
                   <div>
                     <p className="font-poster text-lg text-[#161616]">
@@ -1279,30 +1460,28 @@ export function RegistrationWizardView({
                     </p>
                   </div>
 
-                  {/* Dummy Realistic QR Code Frame */}
                   <div className="flex flex-col items-center">
                     <div className="rounded-2xl border-[3px] border-[#161616] bg-[#F4EFE0] p-3 shadow-[4px_4px_0_#161616]">
                       <DummyQrisSvg
                         seedText={`${qrisReference}-${activeCategory?.category_id ?? 1}-${participantName}`}
                       />
                     </div>
-                    <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border-2 border-[#161616] bg-[#FEF3C7] px-3 py-1 font-mono text-xs font-extrabold text-[#92400E]">
+                    <div className="mt-3 inline-flex items-center gap-1.5 font-mono text-xs font-extrabold text-[#B45309]">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Berlaku {formatTimer(qrisCountdownSec)}</span>
                     </div>
                   </div>
 
-                  {/* Exact Amount Box */}
-                  <div className="rounded-xl border-2 border-[#161616] bg-[#F4EFE0] px-4 py-3 flex items-center justify-between">
+                  <div className="rounded-xl border-2 border-[#161616] poster-gold-halftone px-4 py-3 flex items-center justify-between">
                     <div className="text-left">
-                      <p className="text-[11px] font-bold text-[#161616]/65">
+                      <p className="text-[11px] font-bold text-[#161616]/75">
                         Nominal Pembayaran
                       </p>
                       <p className="text-xs font-extrabold text-[#161616]">
                         {activeCategory?.category_name}
                       </p>
                     </div>
-                    <span className="font-mono tabular-nums text-xl font-extrabold text-[#E84118]">
+                    <span className="font-mono tabular-nums text-xl font-extrabold text-[#161616]">
                       {formatRupiah(activeCategory?.registration_fee ?? 0)}
                     </span>
                   </div>
@@ -1315,7 +1494,7 @@ export function RegistrationWizardView({
                     <button
                       type="button"
                       onClick={handleFinishQrisPayment}
-                      className="poster-btn flex w-full items-center justify-center gap-2 rounded-xl border-[3px] border-[#161616] bg-[#41CC2B] px-5 py-3.5 text-sm font-extrabold text-[#161616] shadow-[4px_4px_0_#161616] cursor-pointer"
+                      className="btn-3d btn-3d-lime flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-extrabold cursor-pointer"
                     >
                       <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
                       <span>Selesaikan Pembayaran</span>
@@ -1335,7 +1514,6 @@ export function RegistrationWizardView({
               <div className="bg-gradient-to-b from-[#DCFCE7] via-white to-white p-6 sm:p-7 text-center space-y-5">
                 <div className="flex flex-col items-center">
                   <div className="relative flex items-center justify-center">
-                    {/* Expanding green celebration pulse ring */}
                     <motion.span
                       initial={{ scale: 0.7, opacity: 0.85 }}
                       animate={{ scale: 1.55, opacity: 0 }}
@@ -1383,7 +1561,6 @@ export function RegistrationWizardView({
                   </motion.p>
                 </div>
 
-                {/* Staggered Animated Green Checklist Items */}
                 <div className="rounded-2xl border-2 border-[#161616] bg-white p-4 text-left space-y-2.5 shadow-[4px_4px_0_#161616]">
                   {[
                     'Transaksi QRIS UKM Catur UNNES terkonfirmasi',
@@ -1417,7 +1594,6 @@ export function RegistrationWizardView({
                   ))}
                 </div>
 
-                {/* Auto-advance progress bar */}
                 <div className="space-y-3">
                   <div className="h-2 w-full overflow-hidden rounded-full border border-[#161616] bg-[#DCFCE7]">
                     <motion.div
@@ -1430,7 +1606,7 @@ export function RegistrationWizardView({
                   <button
                     type="button"
                     onClick={proceedToUploadStep}
-                    className="poster-btn flex w-full items-center justify-center gap-2 rounded-xl border-[2.5px] border-[#161616] bg-[#1560DB] px-5 py-3 text-xs sm:text-sm font-extrabold text-white shadow-[3px_3px_0_#161616] cursor-pointer"
+                    className="btn-3d btn-3d-blue flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs sm:text-sm font-extrabold cursor-pointer"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     <span>Lanjut Unggah Screenshot Bukti Bayar →</span>
