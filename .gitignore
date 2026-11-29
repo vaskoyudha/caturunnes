@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.simpel_data/
+.simpel_private_uploads/
+
+# AI Studio workspace artifacts (implementation plan, temp media)
+.aistudio/

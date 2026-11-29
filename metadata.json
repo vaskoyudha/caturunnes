@@ -1,0 +1,6 @@
+{
+  "name": "Checkmate Arena 2026",
+  "description": "Landing page resmi Checkmate Arena 2026, kompetisi catur rapid tingkat nasional khusus pelajar SMA/SMK dan mahasiswa dengan pendaftaran online, jadwal interaktif, dan guidebook turnamen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

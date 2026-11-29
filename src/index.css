@@ -1,0 +1,498 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-parchment: #F4EFE0;
+  --color-parchment-deep: #EAE2CC;
+  --color-royal: #1560DB;
+  --color-royal-deep: #0D47B0;
+  --color-vermilion: #E84118;
+  --color-lime-pop: #41CC2B;
+  --color-gold-pop: #FFD426;
+  --color-coral-pop: #E45858;
+  --color-ink: #161616;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #F4EFE0;
+    color: #161616;
+    overflow-x: hidden;
+  }
+
+  h1, h2, .font-poster {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Electric royal blue swirling sunburst rays inspired by the campus event poster */
+.poster-sunburst {
+  background-color: #1560DB;
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(69, 152, 255, 0.42) 0%, rgba(13, 71, 176, 0) 58%),
+    repeating-conic-gradient(
+      from 8deg at 52% 48%,
+      rgba(255, 255, 255, 0.08) 0deg 14deg,
+      rgba(8, 43, 122, 0.14) 14deg 28deg
+    );
+}
+
+/* Warm parchment canvas with subtle poster drafting grid lines */
+.poster-parchment {
+  background-color: #F4EFE0;
+  background-image:
+    linear-gradient(to right, rgba(22, 22, 22, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 22, 22, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Tactile neo-brutalist press transition (compositor-friendly transform & shadow) */
+.poster-btn {
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease;
+}
+
+.poster-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+}
+
+.poster-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+}
+
+/* Tactile colored 3D push-buttons with physical depth lip & spring depress */
+.btn-3d {
+  position: relative;
+  border: 2.5px solid #161616;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 120ms ease;
+}
+
+.btn-3d:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.btn-3d:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.btn-3d-gold {
+  background: linear-gradient(180deg, #FFE159 0%, #FFD426 65%, #F2BE0C 100%);
+  color: #161616;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    0 4px 0 #B38600,
+    0 6px 0 #161616;
+}
+.btn-3d-gold:hover:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.7),
+    0 6px 0 #B38600,
+    0 8px 0 #161616;
+}
+.btn-3d-gold:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 #B38600,
+    0 2px 0 #161616;
+}
+
+.btn-3d-vermilion {
+  background: linear-gradient(180deg, #FF5E36 0%, #E84118 65%, #C8300D 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 4px 0 #8F1E06,
+    0 6px 0 #161616;
+}
+.btn-3d-vermilion:hover:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 6px 0 #8F1E06,
+    0 8px 0 #161616;
+}
+.btn-3d-vermilion:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 #8F1E06,
+    0 2px 0 #161616;
+}
+
+.btn-3d-blue {
+  background: linear-gradient(180deg, #3D8BFF 0%, #1560DB 65%, #0D47B0 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    0 4px 0 #092F7A,
+    0 6px 0 #161616;
+}
+.btn-3d-blue:hover:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 6px 0 #092F7A,
+    0 8px 0 #161616;
+}
+.btn-3d-blue:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 #092F7A,
+    0 2px 0 #161616;
+}
+
+.btn-3d-lime {
+  background: linear-gradient(180deg, #63E34B 0%, #41CC2B 65%, #2EA81B 100%);
+  color: #161616;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 4px 0 #1D7510,
+    0 6px 0 #161616;
+}
+.btn-3d-lime:hover:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.6),
+    0 6px 0 #1D7510,
+    0 8px 0 #161616;
+}
+.btn-3d-lime:active:not(:disabled) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #1D7510,
+    0 2px 0 #161616;
+}
+
+/* Tactile 3D pop-up navbar route links with spring lift & glossy sheen sweep */
+.nav-link-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.7rem;
+  border: 2px solid transparent;
+  background-color: transparent;
+  transform: translateY(0) rotate(0deg);
+  transition:
+    transform 190ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.nav-link-3d::after {
+  content: "";
+  position: absolute;
+  inset: -40% auto -40% -75%;
+  width: 48%;
+  transform: translateX(0) skewX(-22deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 160ms ease;
+}
+
+.nav-link-3d:hover::after,
+.nav-link-3d:focus-visible::after {
+  opacity: 1;
+  transform: translateX(360%) skewX(-22deg);
+}
+
+.nav-link-3d:hover,
+.nav-link-3d:focus-visible {
+  border-color: #161616;
+  transform: translateY(-3px) rotate(-1deg);
+  outline: none;
+}
+
+.nav-link-3d:active {
+  transform: translateY(1px) rotate(0deg);
+}
+
+.nav-link-3d-gold:hover,
+.nav-link-3d-gold:focus-visible {
+  background: linear-gradient(180deg, #FFE46B 0%, #FFD426 70%, #F2BE0C 100%);
+  color: #161616;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    0 3px 0 #B38600,
+    0 5px 0 #161616;
+}
+.nav-link-3d-gold:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 #B38600,
+    0 2px 0 #161616;
+}
+
+.nav-link-3d-blue:hover,
+.nav-link-3d-blue:focus-visible,
+.nav-link-3d-blue.nav-link-3d-active {
+  border-color: #161616;
+  background: linear-gradient(180deg, #3D8BFF 0%, #1560DB 68%, #0D47B0 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 #092F7A,
+    0 5px 0 #161616;
+}
+.nav-link-3d-blue.nav-link-3d-active {
+  transform: translateY(-1px);
+}
+.nav-link-3d-blue.nav-link-3d-active:hover {
+  transform: translateY(-3px) rotate(-1deg);
+}
+.nav-link-3d-blue:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 #092F7A,
+    0 2px 0 #161616;
+}
+
+.nav-link-3d-lime:hover,
+.nav-link-3d-lime:focus-visible {
+  background: linear-gradient(180deg, #63E34B 0%, #41CC2B 70%, #2EA81B 100%);
+  color: #161616;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    0 3px 0 #1D7510,
+    0 5px 0 #161616;
+}
+.nav-link-3d-lime:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #1D7510,
+    0 2px 0 #161616;
+}
+
+.nav-link-3d-vermilion:hover,
+.nav-link-3d-vermilion:focus-visible {
+  background: linear-gradient(180deg, #FF5E36 0%, #E84118 70%, #C8300D 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    0 3px 0 #8F1E06,
+    0 5px 0 #161616;
+}
+.nav-link-3d-vermilion:active {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 1px 0 #8F1E06,
+    0 2px 0 #161616;
+}
+
+/* Crisp black text outline effect for tilted poster headlines */
+.poster-title-shadow {
+  text-shadow:
+    3px 3px 0 #161616,
+    -1.5px -1.5px 0 #161616,
+    1.5px -1.5px 0 #161616,
+    -1.5px 1.5px 0 #161616;
+}
+
+/* Crisp comic outline for white subheadings on azure blueprint panels */
+.poster-item-outline {
+  text-shadow:
+    2px 2px 0 #161616,
+    -1px -1px 0 #161616,
+    1px -1px 0 #161616,
+    -1px 1px 0 #161616;
+}
+
+/* Luminous azure comic blueprint panel with halftone dots + drafting grid */
+.poster-blueprint-blue {
+  background-color: #1D72EA;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.2) 1.3px, transparent 1.3px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(155deg, #3D94FF 0%, #1F70E8 52%, #1354C4 100%);
+  background-size: 16px 16px, 32px 32px, 32px 32px, 100% 100%;
+}
+
+/* Comic gold halftone surface for badges and spotlight plaques */
+.poster-gold-halftone {
+  background-color: #FFD426;
+  background-image:
+    radial-gradient(rgba(22, 22, 22, 0.1) 1.3px, transparent 1.3px),
+    linear-gradient(145deg, #FFE46B 0%, #FFD426 55%, #F2B90F 100%);
+  background-size: 12px 12px, 100% 100%;
+}
+
+/* Vibrant coral-red halftone surface for registration price plaque */
+.poster-coral-halftone {
+  background-color: #E45858;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.2) 1.3px, transparent 1.3px),
+    linear-gradient(150deg, #F06868 0%, #E44C4C 55%, #C93636 100%);
+  background-size: 14px 14px, 100% 100%;
+}
+
+/* Warm amber-bronze comic halftone surface for #3 podium block */
+.poster-bronze-halftone {
+  background-color: #D97706;
+  background-image:
+    radial-gradient(rgba(255, 247, 237, 0.22) 1.3px, transparent 1.3px),
+    linear-gradient(155deg, #F59E0B 0%, #D97706 50%, #B45309 100%);
+  background-size: 13px 13px, 100% 100%;
+}
+
+/* Crisp brushed silver highlight for #2 podium 3D bevel */
+.poster-silver-bevel {
+  background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 55%, #CBD5E1 100%);
+}
+
+/* Energetic lime comic halftone surface for collectible card & accent panels */
+.poster-lime-halftone {
+  background-color: #41CC2B;
+  background-image:
+    radial-gradient(rgba(22, 22, 22, 0.12) 1.3px, transparent 1.3px),
+    linear-gradient(150deg, #6CE856 0%, #41CC2B 55%, #2AA817 100%);
+  background-size: 13px 13px, 100% 100%;
+}
+
+/* Collectible chess-piece trading card with 3D lift & diagonal foil shine on hover */
+.trading-card-3d {
+  position: relative;
+  overflow: hidden;
+  transform: translateY(0) rotate(0deg);
+  box-shadow: 5px 5px 0 #161616;
+  transition:
+    transform 210ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 190ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.trading-card-3d::after {
+  content: "";
+  position: absolute;
+  inset: -35% auto -35% -85%;
+  width: 52%;
+  transform: translateX(0) skewX(-24deg);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+}
+
+.trading-card-3d:hover {
+  transform: translateY(-7px) rotate(-0.8deg);
+  box-shadow: 8px 11px 0 #161616;
+}
+
+.trading-card-3d:hover::after {
+  opacity: 1;
+  transform: translateX(420%) skewX(-24deg);
+}
+
+/* Bold 3D extruded championship lettering for podium "JUARA" & rank numerals */
+.podium-juara-banner {
+  font-family: var(--font-display);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  -webkit-text-stroke: 1.5px #161616;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 0 #161616,
+    2px 3px 0 #161616;
+}
+
+.podium-numeral-3d {
+  font-family: var(--font-display);
+  font-style: italic;
+  -webkit-text-stroke: 3px #161616;
+  paint-order: stroke fill;
+}
+
+.podium-numeral-gold {
+  color: #FFFDF0;
+  text-shadow:
+    1px 1px 0 #161616,
+    2px 2px 0 #C47A00,
+    3px 3px 0 #C47A00,
+    4px 4px 0 #8F5200,
+    5px 5px 0 #8F5200,
+    7px 7px 0 #161616;
+}
+
+.podium-numeral-silver {
+  color: #FFFFFF;
+  text-shadow:
+    1px 1px 0 #161616,
+    2px 2px 0 #0B3A96,
+    3px 3px 0 #0B3A96,
+    4px 4px 0 #072663,
+    5px 5px 0 #072663,
+    7px 7px 0 #161616;
+}
+
+.podium-numeral-bronze {
+  color: #FFF8EB;
+  text-shadow:
+    1px 1px 0 #161616,
+    2px 2px 0 #9A3412,
+    3px 3px 0 #9A3412,
+    4px 4px 0 #6C2109,
+    5px 5px 0 #6C2109,
+    7px 7px 0 #161616;
+}
+
+/* Classic black & parchment chess-checkered architectural poster trim */
+.poster-chess-stripe {
+  background-color: #F4EFE0;
+  background-image: repeating-conic-gradient(#161616 0% 25%, #F4EFE0 0% 50%);
+  background-size: 16px 16px;
+}
+
+/* Vibrant royal-blue & gold chess-checkered trim for colorful footer */
+.poster-chess-stripe-blue {
+  background-color: #FFD426;
+  background-image: repeating-conic-gradient(#1560DB 0% 25%, #FFD426 0% 50%);
+  background-size: 16px 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster-btn,
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print layout strictly isolates the participant E-Ticket */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-eticket,
+  #printable-eticket * {
+    visibility: visible;
+  }
+  #printable-eticket {
+    position: fixed;
+    inset: 0;
+    margin: 0 auto;
+    max-width: 680px;
+    box-shadow: none !important;
+  }
+}
