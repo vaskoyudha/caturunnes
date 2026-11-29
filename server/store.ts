@@ -272,10 +272,9 @@ export function saveUploadedFile(
     base64Data.trim()
   );
   if (!dataUrlMatch) {
-    throw new Error('Format berkas tidak valid. Unggah file JPG, PNG, atau PDF.');
+    throw new Error('Format berkas tidak valid. Unggah file JPG, PNG, WebP, atau PDF.');
   }
 
-  const declaredMime = dataUrlMatch[1].toLowerCase();
   const rawBuffer = Buffer.from(dataUrlMatch[2], 'base64');
 
   const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
@@ -283,7 +282,8 @@ export function saveUploadedFile(
     throw new Error('Ukuran berkas harus antara 1 KB hingga 2 MB.');
   }
 
-  // Strict allowlist + magic-byte validation
+  // The file bytes are authoritative: browsers derive File.type from the file
+  // extension, so a WebP saved as ".png" would otherwise be rejected on submit.
   let ext = '';
   let verifiedMime = '';
   const isPng =
@@ -303,18 +303,27 @@ export function saveUploadedFile(
     rawBuffer[1] === 0x50 &&
     rawBuffer[2] === 0x44 &&
     rawBuffer[3] === 0x46;
+  const isWebp =
+    rawBuffer.length >= 12 &&
+    rawBuffer.toString('ascii', 0, 4) === 'RIFF' &&
+    rawBuffer.toString('ascii', 8, 12) === 'WEBP';
 
-  if (declaredMime === 'image/png' && isPng) {
+  if (isPng) {
     ext = 'png';
     verifiedMime = 'image/png';
-  } else if ((declaredMime === 'image/jpeg' || declaredMime === 'image/jpg') && isJpeg) {
+  } else if (isJpeg) {
     ext = 'jpg';
     verifiedMime = 'image/jpeg';
-  } else if (declaredMime === 'application/pdf' && isPdf) {
+  } else if (isPdf) {
     ext = 'pdf';
     verifiedMime = 'application/pdf';
+  } else if (isWebp) {
+    ext = 'webp';
+    verifiedMime = 'image/webp';
   } else {
-    throw new Error('Hanya file gambar JPG, PNG, atau dokumen PDF valid yang diperbolehkan.');
+    throw new Error(
+      'Format berkas tidak dikenali. Unggah JPG, PNG, WebP, atau PDF.'
+    );
   }
 
   const fileName = `${crypto.randomUUID()}.${ext}`;

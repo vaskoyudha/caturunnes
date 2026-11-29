@@ -364,7 +364,7 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
     const matchedPass =
       kind === 'participant'
         ? demoPass || saved?.participantPassword
-        : saved?.adminPassword;
+        : setupStatus?.committeePassword || saved?.adminPassword;
 
     if (matchedPass) {
       setLoginPassword(matchedPass);
@@ -786,6 +786,11 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                                       <p className="font-mono text-[10px] text-[#1560DB] truncate">
                                         {acc.email}
                                       </p>
+                                      {setupStatus.committeePassword && (
+                                        <p className="font-mono text-[10px] font-bold text-[#E84118] truncate">
+                                          Sandi: {setupStatus.committeePassword}
+                                        </p>
+                                      )}
                                     </button>
                                   );
                                 })}

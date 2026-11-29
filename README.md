@@ -38,6 +38,7 @@ Server berjalan di <http://localhost:3000>. Gunakan `localhost`, bukan `127.0.0.
 | --- | --- | --- |
 | `COMMITTEE_PASSCODE` | Tidak | Passcode akun panitia bawaan (Admin, Kestari, Bendahara, Ketua, Tim). Bila kosong, akun panitia dibuat lewat formulir setup satu kali di aplikasi. Minimal 8 karakter. |
 | `DEMO_PARTICIPANT_PASSCODE` | Tidak | Passcode akun peserta simulasi (`peserta@catur.unnes.ac.id`). Bila kosong, aktifkan lewat formulir setup satu kali di aplikasi. Minimal 8 karakter. |
+| `PREVIEW_AUTOFILL_COMMITTEE` | Tidak | Set `true` untuk ikut mengirim sandi panitia ke halaman login agar chip Admin/Panitia terisi otomatis. **Peringatan:** siapa pun yang membuka situs dapat membaca sandi ini. Biarkan kosong untuk produksi. |
 | `PORT` | Tidak | Port HTTP server. Default `3000`. |
 | `GEMINI_API_KEY` | Tidak | Hanya dipakai bila fitur AI Studio diaktifkan. |
 | `APP_URL` | Tidak | URL publik aplikasi untuk tautan mandiri. |

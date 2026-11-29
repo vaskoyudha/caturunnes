@@ -191,13 +191,17 @@ async function startServer() {
 
   app.get('/api/auth/setup-status', (_req, res) => {
     const demoParticipantPasscode = getDemoParticipantEnvPasscode();
+    const committeePasscode = getCommitteeEnvPasscode();
+    // Committee credentials are only sent when the operator explicitly opts in
+    // with PREVIEW_AUTOFILL_COMMITTEE=true; anyone can read this response.
+    const exposeCommitteePasscode =
+      process.env.PREVIEW_AUTOFILL_COMMITTEE === 'true' && committeePasscode.length >= 8;
     res.json({
       needsCommitteeSetup: !isCommitteeConfigured(),
       needsDemoParticipantSetup: !isDemoParticipantConfigured(),
-      // Demo participant passcode is intentionally exposed so the preview
-      // quick-fill works; committee passcodes are never sent to the client.
       demoParticipantPassword:
         demoParticipantPasscode.length >= 8 ? demoParticipantPasscode : null,
+      committeePassword: exposeCommitteePasscode ? committeePasscode : null,
       committeeEmails: COMMITTEE_ACCOUNTS.map((a) => ({
         role: a.role,
         label: a.label,

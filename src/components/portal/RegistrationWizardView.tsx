@@ -24,7 +24,7 @@ import {
   RatingSource,
   RegistrationDetail,
 } from '../../types/simpel';
-import { readFileAsDataUrl, simpelApi } from '../../lib/api';
+import { readFileAsDataUrl, simpelApi, sniffFileMime } from '../../lib/api';
 import { formatRupiah } from '../../data/tournamentData';
 import { ChessClockProp, ChessMascotKnight } from '../ChessIllustrations';
 
@@ -300,24 +300,29 @@ export function RegistrationWizardView({
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setStepError('Ukuran file maksimal 2 MB (JPG, PNG, atau PDF).');
+      setStepError('Ukuran file maksimal 2 MB (JPG, PNG, WebP, atau PDF).');
       return;
     }
-    const allowed = ['image/jpeg', 'image/png', 'application/pdf'];
-    if (!allowed.includes(file.type)) {
-      setStepError('Format berkas wajib JPG, PNG, atau PDF.');
+    const detectedMime = await sniffFileMime(file);
+    if (!detectedMime) {
+      setStepError('Format berkas tidak dikenali. Unggah JPG, PNG, WebP, atau PDF.');
       return;
     }
     try {
-      const dataUrl = await readFileAsDataUrl(file);
+      // Re-declare the detected type: the browser derives File.type from the
+      // extension, so a WebP named ".png" would otherwise be sent as image/png.
+      const dataUrl = (await readFileAsDataUrl(file)).replace(
+        /^data:[^;]+;/,
+        `data:${detectedMime};`
+      );
       if (kind === 'doc') {
         setDocFileData(dataUrl);
         setDocFileName(file.name);
-        setDocMimeType(file.type);
+        setDocMimeType(detectedMime);
       } else {
         setPayFileData(dataUrl);
         setPayFileName(file.name);
-        setPayMimeType(file.type);
+        setPayMimeType(detectedMime);
       }
     } catch {
       setStepError('Gagal membaca berkas unggahan.');
@@ -917,7 +922,7 @@ export function RegistrationWizardView({
                             <span>Ganti Berkas</span>
                             <input
                               type="file"
-                              accept=".jpg,.jpeg,.png,.pdf"
+                              accept=".jpg,.jpeg,.png,.webp,.pdf"
                               onChange={(e) => handleFileChange(e, 'doc')}
                               className="sr-only"
                             />
@@ -933,11 +938,11 @@ export function RegistrationWizardView({
                           Klik untuk unggah foto KTP / Keterangan Identitas
                         </span>
                         <span className="mt-1 text-[11px] font-medium text-[#161616]/65">
-                          Format JPG, PNG, atau PDF · Maksimal 2 MB · Pastikan NIK &amp; nama terbaca jelas
+                          Format JPG, PNG, WebP, atau PDF · Maksimal 2 MB · Pastikan NIK &amp; nama terbaca jelas
                         </span>
                         <input
                           type="file"
-                          accept=".jpg,.jpeg,.png,.pdf"
+                          accept=".jpg,.jpeg,.png,.webp,.pdf"
                           onChange={(e) => handleFileChange(e, 'doc')}
                           className="sr-only"
                         />
@@ -1102,7 +1107,7 @@ export function RegistrationWizardView({
                             <span>Ganti Screenshot</span>
                             <input
                               type="file"
-                              accept=".jpg,.jpeg,.png,.pdf"
+                              accept=".jpg,.jpeg,.png,.webp,.pdf"
                               onChange={(e) => handleFileChange(e, 'pay')}
                               className="sr-only"
                             />
@@ -1118,11 +1123,11 @@ export function RegistrationWizardView({
                           Klik untuk unggah Screenshot Bukti Pembayaran
                         </span>
                         <span className="mt-1 text-[11px] font-medium text-[#161616]/65">
-                          Format JPG, PNG, atau PDF · Maksimal 2 MB
+                          Format JPG, PNG, WebP, atau PDF · Maksimal 2 MB
                         </span>
                         <input
                           type="file"
-                          accept=".jpg,.jpeg,.png,.pdf"
+                          accept=".jpg,.jpeg,.png,.webp,.pdf"
                           onChange={(e) => handleFileChange(e, 'pay')}
                           className="sr-only"
                         />
