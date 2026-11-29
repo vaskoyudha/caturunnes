@@ -86,7 +86,7 @@ function generateRandomReadablePass(prefix: string): string {
 export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [setupStatus, setSetupStatus] = useState<AuthSetupStatus | null>(null);
-  const [showCommitteeList, setShowCommitteeList] = useState(false);
+  const [showCommitteeList, setShowCommitteeList] = useState(true);
   const [justRegisteredBanner, setJustRegisteredBanner] = useState<string | null>(null);
 
   // Rotating visual showcase state (Right panel)
@@ -167,22 +167,28 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
     }
   };
 
-  const handleLogin = async (e: FormEvent) => {
-    e.preventDefault();
+  const completeQuickLogin = async (email: string, password: string) => {
     setLoginError(null);
     setLoginBusy(true);
     try {
-      const res = await simpelApi.login(loginEmail, loginPassword);
+      const res = await simpelApi.login(email, password);
       setAuthToken(res.token);
       onNotify(`Selamat datang, ${res.user.full_name}.`);
       onAuthenticated(res.user);
     } catch (err) {
       setLoginError(
-        err instanceof Error ? err.message : 'Email atau kata sandi tidak sesuai.'
+        err instanceof Error
+          ? err.message
+          : 'Gagal masuk otomatis. Klik "Masuk ke Portal".'
       );
     } finally {
       setLoginBusy(false);
     }
+  };
+
+  const handleLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    await completeQuickLogin(loginEmail, loginPassword);
   };
 
   const handleRegister = async (e: FormEvent) => {
@@ -355,6 +361,14 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
         targetKind: kind,
         autoGenerateIfEmpty: true,
       });
+      const activated = getSessionPreviewCreds();
+      const activatedPass =
+        kind === 'participant'
+          ? activated?.participantPassword
+          : activated?.adminPassword;
+      if (activatedPass) {
+        await completeQuickLogin(email, activatedPass);
+      }
       return;
     }
 
@@ -369,9 +383,8 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
     if (matchedPass) {
       setLoginPassword(matchedPass);
       setShowLoginPass(true);
-      setJustRegisteredBanner(
-        `Email & sandi tepat untuk ${email} sudah terisi otomatis. Klik "Masuk ke Portal"!`
-      );
+      setJustRegisteredBanner(`Masuk otomatis sebagai ${email}...`);
+      await completeQuickLogin(email, matchedPass);
       return;
     }
 
@@ -714,7 +727,7 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                             setupStatus.demoParticipantEmails.length > 0 && (
                               <div className="space-y-1.5">
                                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#15803D]">
-                                  Akun Peserta Uji Coba (Klik = Isi Email &amp; Sandi Otomatis)
+                                  Akun Peserta Uji Coba (Klik = Langsung Masuk)
                                 </p>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                   {setupStatus.demoParticipantEmails.map((acc) => {
@@ -723,7 +736,7 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                                       <button
                                         key={acc.email}
                                         type="button"
-                                        disabled={bootstrapBusy}
+                                        disabled={bootstrapBusy || loginBusy}
                                         onClick={() =>
                                           handleSelectDemoAccount(acc.email, 'participant')
                                         }
@@ -755,7 +768,7 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                           {setupStatus.committeeEmails.length > 0 && (
                             <div className="space-y-1.5">
                               <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#1560DB]">
-                                Akun Admin &amp; Panitia (Klik = Isi Email &amp; Sandi Otomatis)
+                                Akun Admin &amp; Panitia (Klik = Langsung Masuk)
                               </p>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {setupStatus.committeeEmails.map((acc) => {
@@ -765,7 +778,7 @@ export function AuthView({ onAuthenticated, onNotify }: AuthViewProps) {
                                     <button
                                       key={acc.email}
                                       type="button"
-                                      disabled={bootstrapBusy}
+                                      disabled={bootstrapBusy || loginBusy}
                                       onClick={() =>
                                         handleSelectDemoAccount(acc.email, 'admin')
                                       }
